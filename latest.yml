@@ -1,8 +1,8 @@
-version: 1.0.94
+version: 1.0.95
 files:
-  - url: Kassa-TT-DEMO-Setup-1.0.94.exe
-    sha512: OyYRJXQUxyUxclCjWpMIjxPdekX/odpDJ9ictAgQWmi7lOoFewH4c5rysL+DWaUfq1X+zRAgWuDp+Juu2yXXOg==
-    size: 87012807
-path: Kassa-TT-DEMO-Setup-1.0.94.exe
-sha512: OyYRJXQUxyUxclCjWpMIjxPdekX/odpDJ9ictAgQWmi7lOoFewH4c5rysL+DWaUfq1X+zRAgWuDp+Juu2yXXOg==
-releaseDate: '2026-12-14T09:12:52.698Z'
+  - url: Kassa-TT-DEMO-Setup-1.0.95.exe
+    sha512: lYTS/FFOTncDhBvylgYLVLBCy9JEG+rnStZUyG6xBuzJqPXI6aeiRs8CTgFWlWeG6cW32/FmIld/OBhP1INf1Q==
+    size: 87012448
+path: Kassa-TT-DEMO-Setup-1.0.95.exe
+sha512: lYTS/FFOTncDhBvylgYLVLBCy9JEG+rnStZUyG6xBuzJqPXI6aeiRs8CTgFWlWeG6cW32/FmIld/OBhP1INf1Q==
+releaseDate: '2026-12-14T09:18:23.225Z'

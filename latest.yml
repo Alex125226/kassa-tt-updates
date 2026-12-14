@@ -1,8 +1,8 @@
-version: 1.0.93
+version: 1.0.94
 files:
-  - url: Kassa-TT-Setup-1.0.93.exe
-    sha512: vB4GV9YmsGV/hfYPaW2sDLwCpRWJ7N8AZvSOc6rdXOUMSoU+le4W35xdp8MaRA/dr7QgWXsY3rTesjtKM0PrCA==
-    size: 87010362
-path: Kassa-TT-Setup-1.0.93.exe
-sha512: vB4GV9YmsGV/hfYPaW2sDLwCpRWJ7N8AZvSOc6rdXOUMSoU+le4W35xdp8MaRA/dr7QgWXsY3rTesjtKM0PrCA==
-releaseDate: '2026-12-14T08:33:33.995Z'
+  - url: Kassa-TT-Setup-1.0.94.exe
+    sha512: HfVkH13X9VMyDdjCxhu+ZJUP5SvtYRUQpe09RYJqwfhkSa9J9N2HZckYc+6lXP062pCOelJCWRq2j3U5DqBybw==
+    size: 87009500
+path: Kassa-TT-Setup-1.0.94.exe
+sha512: HfVkH13X9VMyDdjCxhu+ZJUP5SvtYRUQpe09RYJqwfhkSa9J9N2HZckYc+6lXP062pCOelJCWRq2j3U5DqBybw==
+releaseDate: '2026-12-14T09:11:49.867Z'

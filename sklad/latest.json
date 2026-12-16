@@ -1,0 +1,15 @@
+{
+ "version": "1.0.0",
+ "notes": "Первая версия программы «Склад МОРОЗ».",
+ "minShell": "1.0.0",
+ "files": [
+  {
+   "name": "index.html",
+   "sha256": "40b16c94370b9a0c9a220f271b1be63a3ac5cc02e1471f9878ae697b7b06edac"
+  },
+  {
+   "name": "adapter.js",
+   "sha256": "88d4ff63dfa8e726258258a9b3e60b595c45ed18eed99887864c574825a444c0"
+  }
+ ]
+}

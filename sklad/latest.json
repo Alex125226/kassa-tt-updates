@@ -1,15 +1,15 @@
 {
- "version": "1.0.6",
- "notes": "Інтерфейс українською мовою.",
+ "version": "1.0.7",
+ "notes": "Показує, хто зараз онлайн (угорі меню).",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "77ffd03e741c4b4235529c5b73afac5deb5a7ab04b37324eb527c2326b7e5c21"
+   "sha256": "202965df6d3a04855b1d4db12ac271ba26d654b90cb1a6f2cfa13c27b8dcddd9"
   },
   {
    "name": "adapter.js",
-   "sha256": "f956d5644b6d758c764ae1a8b4eaf3580184a938462f391e25628cf7c7974232"
+   "sha256": "1b683c300de1b05d3de2983b5059c615235bb0d3f4db22b898157a5a9b5ef7c2"
   }
  ]
 }

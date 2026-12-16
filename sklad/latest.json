@@ -1,11 +1,11 @@
 {
- "version": "1.0.4",
- "notes": "Убрана плитка «Ждут приёмки магазином» на рабочем столе.",
+ "version": "1.0.5",
+ "notes": "Салатовая тема оформления.",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "24903b468c41695eea2228249de0b831fe4ebc1b46fe4c0a8d316d02e7b4159e"
+   "sha256": "351104e0f37fab94490b4cd2df89d4debc5003db83f479b2ebb75aaa7dcd18d1"
   },
   {
    "name": "adapter.js",

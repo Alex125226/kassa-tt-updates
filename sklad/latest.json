@@ -1,11 +1,11 @@
 {
- "version": "1.0.8",
- "notes": "Прихід: ціна закупівлі та ціна продажу, суми й націнка.",
+ "version": "1.0.9",
+ "notes": "Друк накладної одразу у вікні друку Windows; кнопка Excel у журналі.",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "6c7805a6722d817ebbe923271bb2939af7c2b962680e2d9ed03d6f03feeaf448"
+   "sha256": "135751585c6d7336fef4c066236379fbfdc7df01138564e78790c39cfe79012a"
   },
   {
    "name": "adapter.js",

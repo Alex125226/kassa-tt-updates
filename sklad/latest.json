@@ -1,11 +1,11 @@
 {
- "version": "1.0.11",
- "notes": "Друк і Excel: вибір 1 або 2 примірників на аркуші.",
+ "version": "1.0.12",
+ "notes": "Прихід: вибір одиниці виміру (кг, шт, уп, л, ящ).",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "ec194f82ac19b5ef41fc800206742872dcfbae13d161b40fa2743ec511965b4c"
+   "sha256": "934a300ac9a5466678e153d75a47ff5e32301def539b05bea944c85652781dd5"
   },
   {
    "name": "adapter.js",

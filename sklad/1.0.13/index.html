@@ -1,0 +1,1043 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Склад МОРОЗ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="fonts/golos-text/400.css"><link rel="stylesheet" href="fonts/golos-text/500.css"><link rel="stylesheet" href="fonts/golos-text/600.css"><link rel="stylesheet" href="fonts/golos-text/700.css"><link rel="stylesheet" href="fonts/unbounded/500.css"><link rel="stylesheet" href="fonts/unbounded/700.css">
+<style>
+/* Layout: dark warehouse rail on the left (amber accent = "склад"), working area right; rail turns into a top strip on phones */
+:root{
+  --bg:#F1F6E8; --panel:#FFFFFF; --panel-2:#F6FAEF; --ink:#18200F; --muted:#5C6A4E; --line:#D8E3C8;
+  --accent:#4E8A0A; --accent-ink:#FFFFFF; --accent-weak:#E4F3CC;
+  --rail:#1C2B10; --rail-ink:#D6E4C4; --rail-muted:#8FA37A; --rail-hi:#2D441B; --rail-acc:#A8E05A;
+  --pos:#167A3E; --pos-weak:#DFF3E6; --neg:#B42318; --neg-weak:#FBE3E0; --warn:#A35A06; --warn-weak:#FBEFD9; --info:#1F5F86; --info-weak:#DDEBF4;
+  --shadow:0 1px 2px rgba(28,43,16,.06),0 6px 24px rgba(28,43,16,.07);
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F130B; --panel:#171D11; --panel-2:#1D2516; --ink:#E6EEDA; --muted:#99A889; --line:#2B3722;
+  --accent:#9CD84E; --accent-ink:#132006; --accent-weak:#263819;
+  --rail:#0A0E07; --rail-ink:#D0DCC0; --rail-muted:#82937A; --rail-hi:#22301A; --rail-acc:#A8E05A;
+  --pos:#4CC27E; --pos-weak:#123222; --neg:#F07468; --neg-weak:#3A1714; --warn:#E3A048; --warn-weak:#33240F; --info:#6CB4E0; --info-weak:#14293A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F130B; --panel:#171D11; --panel-2:#1D2516; --ink:#E6EEDA; --muted:#99A889; --line:#2B3722;
+  --accent:#9CD84E; --accent-ink:#132006; --accent-weak:#263819;
+  --rail:#0A0E07; --rail-ink:#D0DCC0; --rail-muted:#82937A; --rail-hi:#22301A; --rail-acc:#A8E05A;
+  --pos:#4CC27E; --pos-weak:#123222; --neg:#F07468; --neg-weak:#3A1714; --warn:#E3A048; --warn-weak:#33240F; --info:#6CB4E0; --info-weak:#14293A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px;max-width:1500px;margin:0 auto}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--rail);color:var(--rail-ink);border-radius:14px;padding:18px 10px 14px;max-height:calc(100vh - 32px);overflow:auto}
+.brand{padding:0 10px 14px;border-bottom:1px solid var(--rail-hi);margin-bottom:8px}
+.brand b{font-family:var(--f-display);font-weight:700;font-size:20px;color:#fff;display:block}
+.brand small{color:var(--rail-muted);font-size:12px}
+.nav-h{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--rail-muted);padding:14px 10px 4px}
+.nav a{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;color:var(--rail-ink);text-decoration:none;cursor:pointer;font-size:13.5px}
+.nav a:hover{background:var(--rail-hi)}
+.nav a.on{background:var(--rail-hi);color:#fff;box-shadow:inset 3px 0 0 var(--rail-acc)}
+.nav a .cnt{font-size:11px;color:var(--rail-muted);font-variant-numeric:tabular-nums}
+.mode{margin:14px 10px 0;font-size:11.5px;color:var(--rail-muted);display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--rail-muted);flex:none}.dot.ok{background:#4CC27E}.dot.loc{background:#E3A048}
+main{min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 16px}
+.top h1{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0;text-wrap:balance}
+.top .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--neg)}.btn.danger.arm{background:var(--neg);color:#fff;border-color:var(--neg)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card>h3{margin:0;padding:14px 16px 0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.pad{padding:14px 16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px}
+.filters label,.fgrid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.fgrid label input,.fgrid label select{color:var(--ink);font-size:14px}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 9px;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+input.bad{border-color:var(--neg)!important;background:var(--neg-weak);color:var(--neg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap}
+.seg button.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--panel-2);text-align:left;font-weight:600;font-size:12px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}tbody tr.click:hover td{background:var(--accent-weak)}
+tr.tot td{font-weight:700;background:var(--panel-2);border-top:2px solid var(--line)}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--pos-weak);color:var(--pos)}.pill.draft{background:var(--panel-2);color:var(--muted);border:1px solid var(--line)}
+.pill.ship{background:var(--info-weak);color:var(--info)}.pill.t{background:var(--accent-weak);color:var(--accent)}.pill.bad{background:var(--neg-weak);color:var(--neg)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{padding:14px 16px}.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--f-display);font-weight:500;font-size:22px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.list .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;cursor:pointer}
+.list .row:last-child{border-bottom:0}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:var(--r);background:var(--warn-weak);border:1px solid var(--line);margin-bottom:14px;font-size:13px}
+.banner.bad{background:var(--neg-weak)}
+.hint{font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(20,15,10,.55);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--panel);border-radius:14px;width:100%;max-width:1040px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
+.sheet.narrow{max-width:580px}
+.sh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sh-h h2{margin:0;font-family:var(--f-display);font-weight:500;font-size:18px}
+.sh-b{padding:16px 18px;display:grid;gap:14px}
+.sh-f{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);background:var(--panel-2);border-radius:0 0 14px 14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.lines td{padding:5px 6px}.lines input.q{width:100%;max-width:100px;min-width:72px;text-align:right}
+.lines td.i{color:var(--muted);width:30px;text-align:center}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}.x:hover{color:var(--neg);background:var(--neg-weak)}
+.total{font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:80;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);max-width:min(560px,calc(100vw - 32px));font-size:13.5px}
+#toast.neg{background:var(--neg);color:#fff}
+.isr-in{width:100%;min-width:240px}
+.isr-list{position:fixed;z-index:90;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(20,15,10,.28);overflow:auto;padding:4px}
+.isr-opt{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13.5px}
+.isr-opt.on,.isr-opt:hover{background:var(--accent-weak)}
+.isr-r{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.isr-empty{padding:12px;color:var(--muted);font-size:13px}
+/* printed waybill preview: always paper-white, independent of theme */
+.paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:28px 32px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.35;overflow-x:auto}
+.paper table{font-size:11.5px;width:100%;border-collapse:collapse}
+.paper th,.paper td{border:1px solid #444;padding:3px 5px;color:#111;background:#fff}
+.paper th{font-weight:700;text-align:center}
+.paper .np{border:0;padding:0}
+.paper h1{font-size:15px;text-align:center;margin:10px 0 2px}
+.paper .c{text-align:center}.paper .r{text-align:right}
+.paper .cut{border-top:1px dashed #999;margin:22px 0}
+@media (max-width:1080px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+.online{margin:0 10px 6px;padding-bottom:10px;border-bottom:1px solid var(--rail-hi);font-size:12.5px;color:var(--rail-ink)}.online .oh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rail-muted);margin-bottom:6px}.online .op{display:flex;align-items:center;gap:7px;padding:2px 0;min-width:0}.online .op span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.online:empty{display:none}.online .op i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rail-acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rail-acc) 25%,transparent)}.online .op em{font-style:normal;color:var(--rail-muted)}
+.pickmenu{position:fixed;z-index:400;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column;min-width:240px}.pickmenu button{all:unset;cursor:pointer;padding:9px 12px;border-radius:7px;font-size:13.5px;color:var(--ink)}.pickmenu button:hover,.pickmenu button:focus-visible{background:var(--accent-weak)}
+.usel{padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+@media (max-width:860px){#app{grid-template-columns:minmax(0,1fr);gap:12px}.rail{position:static;max-height:none;padding:10px;display:flex;gap:6px;align-items:center;overflow-x:auto}.brand{border:0;padding:0 8px 0 4px;margin:0;flex:none}.brand small,.nav-h,.mode,.online{display:none}.nav{display:flex;gap:4px;flex:none}.nav a{white-space:nowrap}.nav a .cnt{display:none}}
+@media (max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}.top h1{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div id="app"><aside class="rail" id="rail"></aside><main id="main"><div class="empty"><b>Завантаження складу…</b>Підключаємося до бази.</div></main></div>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="xlsx.full.min.js"></script><script src="supabase.js"></script><script src="adapter.js"></script>
+<script>
+(() => {
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+const money = n => r2(n).toLocaleString("uk-UA", {minimumFractionDigits:2, maximumFractionDigits:2});
+const money0 = n => Math.round(+n || 0).toLocaleString("uk-UA");
+const qtyf = n => (Math.round((+n || 0) * 1000) / 1000).toLocaleString("uk-UA", {maximumFractionDigits:3});
+const uid = p => p + "_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+function iso(d){ const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
+const today = () => iso(new Date());
+const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
+const dfmt = s => s ? s.slice(8,10) + "." + s.slice(5,7) + "." + s.slice(0,4) : "";
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".").replace(/\s/g, "")); return isFinite(n) ? n : 0; };
+const nrm = s => String(s ?? "").toLowerCase().replace(/ё/g, "е").replace(/[«»"'`’.,()*]/g, " ").replace(/\s+/g, " ").trim();
+let tt; function toast(m, k){ const t = $("#toast"); t.textContent = m; t.className = k || ""; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
+function cellDate(v){
+  if (typeof v === "number" && v > 20000) return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+  if (v instanceof Date) return iso(v);
+  const s = String(v ?? "").trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if ((m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return "";
+}
+/* сума прописом (гривні, копійки) */
+function uaWords(amount){
+  const ones = [["","один","два","три","чотири","п'ять","шість","сім","вісім","дев'ять"],["","одна","дві","три","чотири","п'ять","шість","сім","вісім","дев'ять"]];
+  const teens = ["десять","одинадцять","дванадцять","тринадцять","чотирнадцять","п'ятнадцять","шістнадцять","сімнадцять","вісімнадцять","дев'ятнадцять"];
+  const tens = ["","","двадцять","тридцять","сорок","п'ятдесят","шістдесят","сімдесят","вісімдесят","дев'яносто"];
+  const hund = ["","сто","двісті","триста","чотириста","п'ятсот","шістсот","сімсот","вісімсот","дев'ятсот"];
+  const forms = (n, f) => { n %= 100; if (n > 10 && n < 20) return f[2]; n %= 10; return n === 1 ? f[0] : n >= 2 && n <= 4 ? f[1] : f[2]; };
+  const tri = (n, fem) => { const w = []; w.push(hund[Math.floor(n / 100)]); const t = n % 100; if (t >= 10 && t < 20) w.push(teens[t - 10]); else { w.push(tens[Math.floor(t / 10)]); w.push(ones[fem ? 1 : 0][t % 10]); } return w.filter(Boolean).join(" "); };
+  const total = Math.round(Math.abs(amount) * 100), grn = Math.floor(total / 100), kop = total % 100;
+  const groups = [[1e9, ["мільярд","мільярди","мільярдів"], 0], [1e6, ["мільйон","мільйони","мільйонів"], 0], [1e3, ["тисяча","тисячі","тисяч"], 1]];
+  let rest = grn, words = [];
+  for (const [d, f, fem] of groups) { const g = Math.floor(rest / d); if (g) { words.push(tri(g, fem), forms(g, f)); } rest %= d; }
+  if (rest || !words.length) words.push(rest ? tri(rest, 1) : "нуль");
+  let s = words.join(" ").replace(/\s+/g, " ").trim();
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  return `${s} ${forms(grn, ["гривня","гривні","гривень"])} ${String(kop).padStart(2, "0")} ${forms(kop, ["копійка","копійки","копійок"])}`;
+}
+
+/* ---------- state & storage ---------- */
+const COLS = ["items", "suppliers", "shops", "docs", "settings"];
+const S = {items:[], suppliers:[], shops:[], docs:[], settings:[]};
+let mode = "loading", db = null, dl = null, canWrite = true, ver = 0, L = null, Lver = -1;
+const loaded = new Set();
+const ui = {view: "dash", from: addDays(today(), -29), to: today(), jSearch: "", jShop: "all", jSupp: "all", jStatus: "all",
+  stSearch: "", stGroup: "all", stQty: "pos", stSupp: "all", itSearch: "", itGroup: "all", cardItem: ""};
+let edit = null, lastTable = null;
+/* who is working: names of people come from the viewer's claude.ai account */
+let desk = null, installState = "unavailable";
+let usr = null, myId = null, myName = ""; const NAMES = {}, nameQ = new Set(); let namesBusy = false;
+function uname(id){ if (!id) return "—"; if (NAMES[id]) return NAMES[id]; if (id === myId && myName) return myName; nameQ.add(id);
+  if (!namesBusy && usr) { namesBusy = true; setTimeout(async () => { const ids = [...nameQ]; nameQ.clear(); try { const ps = await usr.profiles(ids); for (const i of ids) NAMES[i] = ps[i]?.name || "Користувач"; } catch (_) { for (const i of ids) NAMES[i] = "Користувач"; } namesBusy = false; bump(); }, 60); }
+  return "…"; }
+const byId = (c, id) => S[c].find(x => x.id === id);
+const itemOf = id => byId("items", id);
+const shopName = id => byId("shops", id)?.name || "—";
+const suppName = id => byId("suppliers", id)?.name || "—";
+const sortBy = (c, f = "name") => S[c].slice().sort((a, b) => String(a[f] || "").localeCompare(String(b[f] || ""), "uk"));
+const groups = () => [...new Set(S.items.map(i => i.group || "Без групи"))].sort((a, b) => a.localeCompare(b, "uk"));
+const org = () => byId("settings", "org") || {};
+let ONLINE = [], onlineNames = {};
+function onlineHTML(){
+  const seen = new Map();
+  for (const p of ONLINE) { if (p.kind !== "viewer") continue; const id = p.by || (typeof p.presence?.uid === "string" ? p.presence.uid : "") || p.peer; const cur = seen.get(id) || {id, me: false, n: 0, nm: ""}; cur.me = cur.me || p.isMe; cur.n++; if (!cur.nm && typeof p.presence?.name === "string") cur.nm = p.presence.name; seen.set(id, cur); }
+  const L = [...seen.values()].sort((a, b) => (b.me - a.me) || (onlineNames[a.id] || a.nm).localeCompare(onlineNames[b.id] || b.nm, "uk"));
+  if (!L.length) return "";
+  return `<div class="oh">Онлайн · ${L.length}</div>` + L.map(x => `<div class="op"><i></i><span>${esc(onlineNames[x.id] || x.nm || "Користувач")}${x.me ? " <em>(ви)</em>" : ""}</span></div>`).join("");
+}
+async function paintOnline(){
+  const ids = [...new Set(ONLINE.map(p => p.by).filter(Boolean))].filter(id => !onlineNames[id]);
+  if (ids.length && usr?.profiles) { try { const ps = await usr.profiles(ids); for (const id of ids) if (ps[id]?.name) onlineNames[id] = ps[id].name; } catch (_) {} }
+  const el = document.getElementById("online"); if (el) el.innerHTML = onlineHTML();
+}
+let rq = 0; function bump(){ ver++; if (!rq) rq = requestAnimationFrame(() => { rq = 0; render(); }); }
+function writeErr(e){ const c = e && e.code;
+  if (c === "invalid_argument" || c === "permission_denied") { canWrite = false; bump(); return "Немає прав на зміну даних. Попросіть власника надати доступ «Учасник» або вище."; }
+  if (c === "quota_exceeded") return "База заповнена: " + (e.message || "ліміт") + ".";
+  if (c === "resource_exhausted") return "Забагато операцій поспіль. Зачекайте кілька секунд.";
+  return "Не вдалося зберегти: " + (e && e.message || "помилка зв'язку") + "."; }
+async function put(col, obj){ if (col === "docs" && myId) obj = Object.assign({}, obj, {by: obj.by || myId, editBy: myId, editAt: Date.now()}); const {id, ...rest} = obj;
+  if (mode === "db") await db.collection(col).doc(id).set(JSON.parse(JSON.stringify(rest)));
+  else { const a = S[col]; const i = a.findIndex(x => x.id === id); if (i >= 0) a[i] = obj; else a.push(obj); bump(); } }
+async function del(col, id){ if (mode === "db") await db.collection(col).doc(id).delete(); else { S[col] = S[col].filter(x => x.id !== id); bump(); } }
+
+/* ---------- documents & stock ---------- */
+const TYPES = {
+  in:  {name:"Прихід на склад", short:"Прихід", done:"проведено", plural:"Прихід товару", pre:"ПН", printTitle:"ПРИБУТКОВА НАКЛАДНА"},
+  out: {name:"Відвантаження в магазин", short:"Відвантаження", done:"проведено", plural:"Відвантаження в магазини", pre:"ВН", printTitle:"ВИДАТКОВА НАКЛАДНА"},
+};
+const fracAllowed = it => !it || it.unit !== "шт" || (String(it.cbCode || "") === "66" && /вода/i.test((it.group || "") + " " + (it.name || "")));
+const isFrac = v => Math.abs(num(v) - Math.round(num(v))) > 1e-9;
+function ledger(){
+  if (Lver === ver && L) return L;
+  const stock = new Map(), avg = new Map(), moves = [];
+  const docs = S.docs.filter(d => d.posted).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created || 0) - (b.created || 0));
+  for (const d of docs) for (const l of d.lines || []) {
+    if (!l.item) continue; const q = num(l.qty); const cur = stock.get(l.item) || 0;
+    if (d.type === "in") { const a = avg.get(l.item) || 0, p = num(l.price); avg.set(l.item, cur + q > 0 && cur > 0 ? (cur * a + q * p) / (cur + q) : p); stock.set(l.item, cur + q); moves.push({date:d.date, doc:d, item:l.item, q, sum:num(l.sum) || q * p}); }
+    else { stock.set(l.item, cur - q); moves.push({date:d.date, doc:d, item:l.item, q:-q, sum:-(num(l.sum) || q * num(l.price))}); }
+  }
+  L = {stock, avg, moves}; Lver = ver; return L;
+}
+const stockOf = id => ledger().stock.get(id) || 0;
+function nextNum(type){ const pre = TYPES[type].pre; let max = 0; for (const d of S.docs) if (d.type === type) { const n = parseInt(String(d.num || "").split("-")[1], 10); if (n > max) max = n; } return pre + "-" + String(max + 1).padStart(5, "0"); }
+const lineSum = l => num(l.sum) || num(l.qty) * num(l.price);
+const docTotal = d => r2((d.lines || []).filter(l => l.item).reduce((t, l) => t + lineSum(l), 0));
+const docParty = d => d.type === "in" ? (d.opening && !d.supplier ? "Введення залишків" : suppName(d.supplier)) : shopName(d.shop);
+function docStatus(d){ if (!d.posted) return ["draft", "Чернетка"]; if (d.type === "out") return d.accepted ? ["ok", "Прийнято магазином"] : ["ship", "Відвантажено"]; return ["ok", "Проведено"]; }
+
+/* ---------- navigation ---------- */
+const NAV = [
+  ["Головне", [["dash", "Робочий стіл"]]],
+  ["Документи", [["j:in", "Прихід товару"], ["j:out", "Відвантаження в магазини"], ["j:all", "Усі накладні"]]],
+  ["Звіти", [["stock", "Залишки складу"], ["card", "Картка товару"], ["byshop", "Відвантаження по магазинах"]]],
+  ["Довідники", [["items", "Товари"], ["suppliers", "Постачальники"], ["shops", "Магазини"], ["org", "Реквізити складу"], ["users", "Користувачі"]]],
+  ["Обмін", [["import", "Імпорт накладної"], ["service", "Експорт і резервна копія"]]],
+];
+function navCount(k){ if (k === "items" || k === "suppliers" || k === "shops") return S[k].length; if (k === "j:all") return S.docs.length; if (k.startsWith("j:")) return S.docs.filter(d => d.type === k.slice(2)).length; return ""; }
+function renderRail(){
+  const m = mode === "db" ? `<span class="dot ok"></span>Спільна база · ${canWrite ? "запис дозволено" : "лише перегляд"}` : mode === "local" ? `<span class="dot loc"></span>Демо-режим: дані не зберігаються` : `<span class="dot"></span>Підключення…`;
+  $("#rail").innerHTML = `<div class="brand"><b>Склад</b><small>Прихід · відвантаження · накладні</small></div>` + `<div class="online" id="online">${onlineHTML()}</div>` +
+    NAV.map(([h, its]) => `<div class="nav-h">${h}</div><nav class="nav">${its.map(([k, t]) => `<a data-go="${k}" class="${ui.view === k ? "on" : ""}" href="#">${t}<span class="cnt">${navCount(k)}</span></a>`).join("")}</nav>`).join("") + `<div class="mode">${m}</div>` +
+    (installState === "available" ? `<div style="margin:12px 10px 0"><button class="btn pri" style="width:100%;justify-content:center" data-act="app-install">Встановити на комп'ютер</button></div>` : installState === "installed" ? `<div class="mode"><span class="dot ok"></span>Встановлено як застосунок</div>` : "");
+}
+const top = (t, sub, act) => `<div class="top"><div><h1>${t}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div><div class="actions">${act || ""}</div></div>`;
+function periodCtl(){ const t = today(); const P = [["Сьогодні", t, t], ["7 днів", addDays(t, -6), t], ["Місяць", t.slice(0, 8) + "01", t], ["30 днів", addDays(t, -29), t]];
+  return `<div class="seg">${P.map(([n, f, to]) => `<button data-period="${f}|${to}" class="${ui.from === f && ui.to === to ? "on" : ""}">${n}</button>`).join("")}</div><input type="date" id="pf" value="${ui.from}" aria-label="З"> <input type="date" id="pt" value="${ui.to}" aria-label="По">`; }
+const csvBtn = () => `<button class="btn" data-act="xls-table">Вивантажити в Excel</button>`;
+const inPeriod = d => d >= ui.from && d <= ui.to;
+
+function render(){
+  renderRail();
+  const M = $("#main"); lastTable = null;
+  if (mode === "loading" || (mode === "db" && loaded.size < COLS.length)) { M.innerHTML = `<div class="empty"><b>Завантаження складу…</b>Підключаємося до бази.</div>`; return; }
+  let h = mode === "local" ? `<div class="banner"><span>Демо-режим: спільна база недоступна в цьому вікні (потрібно увійти в claude.ai). Показано приклад даних, зміни не збережуться.</span></div>` : "";
+  if (!canWrite && mode === "db") h += `<div class="banner"><span>У вас доступ лише для перегляду.</span></div>`;
+  const v = ui.view;
+  if (v === "dash") h += vDash(); else if (v.startsWith("j:")) h += vJournal(v.slice(2)); else if (v === "stock") h += vStock(); else if (v === "card") h += vCard();
+  else if (v === "byshop") h += vByShop(); else if (v === "items") h += vItems(); else if (v === "suppliers" || v === "shops") h += vRef(v); else if (v === "org") h += vOrg();
+  else if (v === "import") h += vImport(); else if (v === "service") h += vService(); else if (v === "users") h += vUsers();
+  M.innerHTML = h;
+}
+
+/* ---------- dashboard ---------- */
+function vDash(){
+  const L0 = ledger(); let val = 0, pos = 0;
+  for (const [id, q] of L0.stock) if (q > 1e-9) { val += q * (L0.avg.get(id) || num(itemOf(id)?.buy)); pos++; }
+  const ins = S.docs.filter(d => d.type === "in" && d.posted && inPeriod(d.date)), outs = S.docs.filter(d => d.type === "out" && d.posted && inPeriod(d.date));
+  const waiting = S.docs.filter(d => d.type === "out" && d.posted && !d.accepted);
+  const neg = [...L0.stock].filter(([, q]) => q < -1e-9).length;
+  const recent = S.docs.slice().sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0)).slice(0, 8);
+  const byShop = new Map(); for (const d of outs) byShop.set(d.shop, (byShop.get(d.shop) || 0) + docTotal(d));
+  const maxS = Math.max(1, ...byShop.values());
+  return top("Робочий стіл складу", `Період: ${dfmt(ui.from)} — ${dfmt(ui.to)}`, `<button class="btn pri" data-new="in" ${canWrite ? "" : "disabled"}>+ Прихід</button><button class="btn pri" data-new="out" ${canWrite ? "" : "disabled"}>+ Відвантаження</button>`) +
+  `<div class="filters">${periodCtl()}</div>
+  <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card kpi"><div class="l">Товар на складі</div><div class="v">${money0(val)} ₴</div><div class="s">${pos} позицій у наявності${neg ? ` · <span class="neg">${neg} у мінусі</span>` : ""}</div></div>
+    <div class="card kpi"><div class="l">Прийнято на склад</div><div class="v">${money0(ins.reduce((t, d) => t + docTotal(d), 0))} ₴</div><div class="s">${ins.length} прибуткових накладних</div></div>
+    <div class="card kpi"><div class="l">Відвантажено в магазини</div><div class="v">${money0(outs.reduce((t, d) => t + docTotal(d), 0))} ₴</div><div class="s">${outs.length} накладних</div></div>
+  </div>
+  <div class="grid2"><div class="card"><h3>Останні накладні</h3><div class="pad list">${recent.length ? recent.map(d => { const [c, t] = docStatus(d); return `<div class="row" data-open="${d.id}"><span><span class="pill ${c}">${t}</span> ${TYPES[d.type].short} <b>${esc(d.num)}</b> <span class="muted">${dfmt(d.date)} · ${esc(docParty(d))}</span></span><span class="num">${money(docTotal(d))}</span></div>`; }).join("") : `<div class="muted">Накладних поки немає. Почніть з «+ Прихід».</div>`}</div></div>
+  <div class="card"><h3>Відвантаження по магазинах за період</h3><div class="pad">${byShop.size ? [...byShop].sort((a, b) => b[1] - a[1]).map(([s, v]) => `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(shopName(s))}</span><span style="height:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;overflow:hidden"><span style="display:block;height:100%;width:${(v / maxS * 100).toFixed(1)}%;background:var(--accent)"></span></span><span class="num">${money0(v)} ₴</span></div>`).join("") : `<div class="muted">Відвантажень за період немає.</div>`}</div></div></div>`;
+}
+
+/* ---------- journal ---------- */
+function vJournal(type){
+  const t = type === "all" ? null : TYPES[type];
+  let docs = S.docs.filter(d => (!t || d.type === type) && inPeriod(d.date));
+  if (ui.jShop !== "all" && type !== "in") docs = docs.filter(d => d.shop === ui.jShop);
+  if (ui.jSupp !== "all" && type !== "out") docs = docs.filter(d => d.supplier === ui.jSupp);
+  if (ui.jStatus !== "all") docs = docs.filter(d => docStatus(d)[0] === ui.jStatus || (ui.jStatus === "posted" && d.posted));
+  const q = nrm(ui.jSearch); if (q) docs = docs.filter(d => nrm(d.num + " " + (d.supNum || "") + " " + docParty(d) + " " + (d.note || "")).includes(q));
+  docs.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.created || 0) - (a.created || 0));
+  const total = docs.reduce((s, d) => s + docTotal(d), 0);
+  lastTable = {name: t ? t.plural : "Накладні", head: ["Дата", "Номер", "Вид", "Статус", "Постачальник / магазин", "№ постачальника", "Позицій", "Сума", "Коментар"],
+    rows: docs.map(d => [dfmt(d.date), d.num, TYPES[d.type].short, docStatus(d)[1], docParty(d), d.supNum || "", (d.lines || []).filter(l => l.item).length, docTotal(d), d.note || ""])};
+  const create = (!t || type === "in" ? `<button class="btn ${type === "in" ? "pri" : ""}" data-new="in" ${canWrite ? "" : "disabled"}>+ Прихід</button>` : "") + (!t || type === "out" ? `<button class="btn ${type === "out" ? "pri" : ""}" data-new="out" ${canWrite ? "" : "disabled"}>+ Відвантаження</button>` : "") + `<button class="btn" data-go="import">Імпорт (Excel / фото)</button>`;
+  return top(t ? t.plural : "Усі накладні", `${docs.length} накл. за період · ${money(total)} ₴`, create) + `
+  <div class="filters">${periodCtl()}
+    ${type !== "in" ? `<label>Магазин<select id="jshop"><option value="all">Усі магазини</option>${sortBy("shops").map(s => `<option value="${s.id}" ${s.id === ui.jShop ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}
+    ${type !== "out" ? `<label>Постачальник<select id="jsupp"><option value="all">Усі постачальники</option>${sortBy("suppliers").map(s => `<option value="${s.id}" ${s.id === ui.jSupp ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}
+    <label>Статус<select id="jstatus">${[["all","Усі"],["draft","Чернетки"],["posted","Проведені"]].concat(type !== "in" ? [["ship","Чекають приймання"],["ok","Прийняті магазином"]] : []).map(([k, n]) => `<option value="${k}" ${ui.jStatus === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <label>Пошук<input type="search" id="jsearch" value="${esc(ui.jSearch)}" placeholder="Номер, контрагент"></label> ${csvBtn()}</div>
+  ${docs.length ? `<div class="tbl"><table><thead><tr><th>Дата</th><th>Номер</th><th>Вид</th><th>Статус</th><th>Постачальник / магазин</th><th class="n">Позицій</th><th class="n">Сума, ₴</th><th>Змінив</th><th></th></tr></thead><tbody>
+  ${docs.slice(0, 500).map(d => { const [c, s] = docStatus(d); return `<tr class="click" data-open="${d.id}"><td>${dfmt(d.date)}</td><td><b>${esc(d.num)}</b>${d.supNum ? `<div class="hint">пост. № ${esc(d.supNum)}</div>` : ""}</td><td>${TYPES[d.type].short}</td><td><span class="pill ${c}">${s}</span></td><td>${esc(docParty(d))}</td><td class="n">${(d.lines || []).filter(l => l.item).length}</td><td class="n">${money(docTotal(d))}</td><td class="muted" style="white-space:nowrap">${esc(d.editBy || d.by ? uname(d.editBy || d.by) : "")}</td>
+    <td style="white-space:nowrap"><button class="btn sm" ${DIRECT ? `data-pick="print:${d.id}"` : `data-print="${d.id}"`} title="Друк накладної">Друк ▾</button> <button class="btn sm" data-pick="xls:${d.id}" title="Зберегти в Excel">Excel ▾</button></td></tr>`; }).join("")}
+  <tr class="tot"><td colspan="6">Разом</td><td class="n">${money(total)}</td><td></td><td></td></tr></tbody></table></div>`
+  : `<div class="card"><div class="empty"><b>Накладних за період немає</b>Змініть період або створіть нову.</div></div>`}`;
+}
+
+/* ---------- stock ---------- */
+function itemSuppliers(){ const m = new Map(); const add = (i, s) => { if (!s) return; if (!m.has(i)) m.set(i, new Set()); m.get(i).add(s); };
+  for (const it of S.items) add(it.id, it.supplier); for (const d of S.docs) if (d.type === "in" && d.posted) for (const l of d.lines || []) add(l.item, d.supplier); return m; }
+function vStock(){
+  const L0 = ledger(), sup = itemSuppliers(), words = nrm(ui.stSearch).split(" ").filter(Boolean);
+  let items = S.items.slice().sort((a, b) => (a.group || "").localeCompare(b.group || "", "uk") || (a.name || "").localeCompare(b.name || "", "uk"));
+  if (ui.stGroup !== "all") items = items.filter(i => (i.group || "Без групи") === ui.stGroup);
+  if (ui.stSupp !== "all") items = items.filter(i => sup.get(i.id)?.has(ui.stSupp));
+  if (words.length) items = items.filter(i => { const h = nrm(i.name) + " " + (i.cbCode || "") + " " + (i.barcode || ""); return words.every(w => h.includes(w)); });
+  const rows = items.map(it => ({it, q: stockOf(it.id), c: L0.avg.get(it.id) || num(it.buy)})).filter(r =>
+    ui.stQty === "all" ? true : ui.stQty === "pos" ? r.q > 1e-9 : ui.stQty === "zero" ? Math.abs(r.q) < 1e-9 : ui.stQty === "neg" ? r.q < -1e-9 : ui.stQty === "low" ? (num(r.it.whMin) && r.q < num(r.it.whMin)) : Math.abs(r.q) > 1e-9);
+  const T = rows.reduce((t, r) => ({cost: t.cost + r.q * r.c, ret: t.ret + r.q * num(r.it.price)}), {cost: 0, ret: 0});
+  lastTable = {name: "Залишки складу", head: ["Товар", "Група", "Код", "Од.", "Залишок", "Собівартість", "Сума закуп.", "Ціна розн.", "Сума розн."], rows: rows.map(r => [r.it.name, r.it.group, r.it.cbCode || "", r.it.unit, r2(r.q), r2(r.c), r2(r.q * r.c), num(r.it.price), r2(r.q * num(r.it.price))])};
+  return top("Залишки складу", `На поточний момент · ${rows.length} позицій`, csvBtn()) + `
+  <div class="filters"><label>Найменування<input type="search" id="stsearch" value="${esc(ui.stSearch)}" placeholder="Назва, код, штрихкод"></label>
+  <label>Група<select id="stgroup"><option value="all">Усі групи</option>${groups().map(g => `<option ${g === ui.stGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></label>
+  <label>Постачальник<select id="stsupp"><option value="all">Усі постачальники</option>${sortBy("suppliers").map(s => `<option value="${s.id}" ${s.id === ui.stSupp ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+  <label>Кількість<select id="stqty">${[["pos","Є на складі"],["nonzero","Усі з рухом"],["all","Усі товари"],["zero","Нульові"],["neg","У мінусі"],["low","Нижче мін. залишку"]].map(([k, n]) => `<option value="${k}" ${ui.stQty === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+  ${rows.length ? `<div class="tbl"><table><thead><tr><th>Товар</th><th>Код</th><th>Од.</th><th class="n">Залишок</th><th class="n">Собів.</th><th class="n">Сума закуп.</th><th class="n">Сума розн.</th></tr></thead><tbody>
+  ${rows.slice(0, 800).map(r => `<tr class="click" data-card="${r.it.id}"><td><b>${esc(r.it.name)}</b> <span class="muted">· ${esc(r.it.group || "")}</span></td><td class="muted">${esc(r.it.cbCode || "")}</td><td>${esc(r.it.unit || "")}</td><td class="n ${r.q < 0 ? "neg" : ""}"><b>${qtyf(r.q)}</b></td><td class="n muted">${money(r.c)}</td><td class="n">${money(r.q * r.c)}</td><td class="n">${money(r.q * num(r.it.price))}</td></tr>`).join("")}
+  <tr class="tot"><td colspan="5">Разом</td><td class="n">${money(T.cost)}</td><td class="n">${money(T.ret)}</td></tr></tbody></table></div>`
+  : `<div class="card"><div class="empty"><b>Нічого не знайдено</b>${S.docs.length ? "Змініть фільтри." : "Проведіть першу прибуткову накладну."}</div></div>`}`;
+}
+function vCard(){
+  const items = S.items.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", "uk"));
+  const it = itemOf(ui.cardItem);
+  const head = top("Картка товару", "Усі приходи та відвантаження по товару", it ? csvBtn() : "") + `<div class="filters"><label style="min-width:320px">Товар<div class="isr"><input type="text" class="isr-in" data-isr="card" value="${esc(it ? it.name : "")}" placeholder="Почніть вводити назву або код…" autocomplete="off"></div></label>${periodCtl()}</div>`;
+  if (!it) return head + `<div class="card"><div class="empty"><b>Виберіть товар</b>Введіть назву, код Checkbox або штрихкод.</div></div>`;
+  const mv = ledger().moves.filter(m => m.item === it.id); let open = 0; for (const m of mv) if (m.date < ui.from) open += m.q;
+  let bal = open, inc = 0, out = 0; const rows = mv.filter(m => inPeriod(m.date)).map(m => { bal += m.q; m.q > 0 ? inc += m.q : out -= m.q; return {...m, bal}; });
+  lastTable = {name: "Картка " + it.name, head: ["Дата", "Документ", "Контрагент", "Прихід", "Видаток", "Залишок"], rows: [["", "Залишок на початок", "", "", "", r2(open)], ...rows.map(r => [dfmt(r.date), r.doc.num, docParty(r.doc), r.q > 0 ? r2(r.q) : "", r.q < 0 ? r2(-r.q) : "", r2(r.bal)])]};
+  return head + `<div class="tbl"><table><thead><tr><th>Дата</th><th>Документ</th><th>Постачальник / магазин</th><th class="n">Прихід</th><th class="n">Відвантаження</th><th class="n">Залишок</th></tr></thead><tbody>
+  <tr><td></td><td class="muted">Залишок на ${dfmt(ui.from)}</td><td></td><td></td><td></td><td class="n"><b>${qtyf(open)}</b></td></tr>
+  ${rows.map(r => `<tr class="click" data-open="${r.doc.id}"><td>${dfmt(r.date)}</td><td>${TYPES[r.doc.type].short} <b>${esc(r.doc.num)}</b></td><td>${esc(docParty(r.doc))}</td><td class="n pos">${r.q > 0 ? qtyf(r.q) : ""}</td><td class="n">${r.q < 0 ? qtyf(-r.q) : ""}</td><td class="n ${r.bal < 0 ? "neg" : ""}">${qtyf(r.bal)}</td></tr>`).join("")}
+  <tr class="tot"><td colspan="3">Разом за період</td><td class="n">${qtyf(inc)}</td><td class="n">${qtyf(out)}</td><td class="n">${qtyf(bal)} ${esc(it.unit || "")}</td></tr></tbody></table></div>`;
+}
+function vByShop(){
+  const outs = S.docs.filter(d => d.type === "out" && d.posted && inPeriod(d.date));
+  const m = new Map(); for (const d of outs) { const a = m.get(d.shop) || {n:0, sum:0, wait:0}; a.n++; a.sum += docTotal(d); if (!d.accepted) a.wait++; m.set(d.shop, a); }
+  const rows = [...m].sort((a, b) => b[1].sum - a[1].sum), T = rows.reduce((t, [, a]) => t + a.sum, 0);
+  lastTable = {name: "Відвантаження по магазинах", head: ["Магазин", "Накладних", "Сума", "Частка %", "Не прийнято"], rows: rows.map(([s, a]) => [shopName(s), a.n, r2(a.sum), T ? r2(a.sum / T * 100) : 0, a.wait])};
+  return top("Відвантаження по магазинах", `Період: ${dfmt(ui.from)} — ${dfmt(ui.to)}`, csvBtn()) + `<div class="filters">${periodCtl()}</div>` +
+  (rows.length ? `<div class="tbl"><table><thead><tr><th>Магазин</th><th class="n">Накладних</th><th class="n">Сума, ₴</th><th class="n">Частка</th><th class="n">Не прийнято</th></tr></thead><tbody>
+  ${rows.map(([s, a]) => `<tr class="click" data-shopj="${s}"><td><b>${esc(shopName(s))}</b></td><td class="n">${a.n}</td><td class="n">${money(a.sum)}</td><td class="n">${T ? (a.sum / T * 100).toFixed(1).replace(".", ",") : 0}%</td><td class="n ${a.wait ? "warn" : ""}">${a.wait}</td></tr>`).join("")}
+  <tr class="tot"><td>Разом</td><td class="n">${outs.length}</td><td class="n">${money(T)}</td><td class="n">100%</td><td></td></tr></tbody></table></div>` : `<div class="card"><div class="empty"><b>Відвантажень за період немає</b></div></div>`);
+}
+
+/* ---------- references ---------- */
+const REFS = {
+  suppliers: {title:"Постачальники", one:"постачальника", cols:[["name","Назва"],["code","ЄДРПОУ / ІПН"],["phone","Телефон"],["address","Адреса"]],
+    fields:[["name","Назва",2],["code","ЄДРПОУ / ІПН"],["phone","Телефон"],["address","Адреса",2],["account","Р/р, банк",2],["note","Коментар",2]]},
+  shops: {title:"Магазини", one:"магазин", cols:[["name","Назва"],["address","Адреса"],["region","Регіон"],["contact","Відповідальний"]],
+    fields:[["name","Назва",2],["address","Адреса",2],["region","Регіон"],["contact","Відповідальний / телефон"],["prro","ПРРО"],["note","Коментар"]]},
+};
+function vRef(col){ const R = REFS[col], rows = sortBy(col);
+  return top(R.title, "", `<button class="btn pri" data-refnew="${col}" ${canWrite ? "" : "disabled"}>Додати ${R.one}</button>` + `${canWrite ? `<label class="btn">Завантажити з Excel<input type="file" data-refimp="${col}" accept=".xlsx,.xls,.csv" hidden></label>` : ""}<button class="btn" data-act="xls-ref" data-col="${col}">Вивантажити в Excel</button>`) +
+  (rows.length ? `<div class="tbl"><table><thead><tr>${R.cols.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map(o => `<tr class="click" data-ref="${col}:${o.id}">${R.cols.map((c, i) => `<td>${i ? esc(o[c[0]] || "") : `<b>${esc(o[c[0]])}</b>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="card"><div class="empty"><b>Список порожній</b>Натисніть «Додати ${R.one}».</div></div>`); }
+function openRef(col, o){ const R = REFS[col]; edit = JSON.parse(JSON.stringify(o)); edit._col = col;
+  const used = !o._new && S.docs.some(d => d.supplier === o.id || d.shop === o.id);
+  openModal(`<div class="sheet narrow" role="dialog" aria-modal="true"><div class="sh-h"><h2>${o._new ? "Новий: " + R.one : esc(o.name)}</h2><button class="x" data-act="close" aria-label="Закрити">×</button></div>
+  <div class="sh-b"><div class="fgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${R.fields.map(([k, l, sp]) => `<label${sp ? ` style="grid-column:1/-1"` : ""}>${l}<input type="text" data-r="${k}" value="${esc(edit[k] || "")}"></label>`).join("")}</div>${used ? `<div class="hint">Є накладні з цим контрагентом — видалити не можна.</div>` : ""}</div>
+  <div class="sh-f"><div>${o._new || used ? "" : `<button class="btn danger" data-act="ref-del">Видалити</button>`}</div><div class="actions"><button class="btn" data-act="close">Скасувати</button><button class="btn pri" data-act="ref-save" ${canWrite ? "" : "disabled"}>Зберегти</button></div></div></div>`); }
+function vItems(){
+  let items = S.items.slice().sort((a, b) => (a.group || "").localeCompare(b.group || "", "uk") || (a.name || "").localeCompare(b.name || "", "uk"));
+  if (ui.itGroup !== "all") items = items.filter(i => (i.group || "Без групи") === ui.itGroup);
+  const w = nrm(ui.itSearch).split(" ").filter(Boolean); if (w.length) items = items.filter(i => { const h = nrm(i.name) + " " + (i.cbCode || "") + " " + (i.barcode || ""); return w.every(x => h.includes(x)); });
+  lastTable = {name: "Товари", head: ["Найменування", "Група", "Од.", "Код", "Штрихкод", "Закупівля", "Роздріб", "Залишок складу"], rows: items.map(i => [i.name, i.group, i.unit, i.cbCode || "", i.barcode || "", num(i.buy), num(i.price), r2(stockOf(i.id))])};
+  return top("Товари", `${S.items.length} позицій`, `<button class="btn" data-go="import">Імпорт товарів</button><button class="btn pri" data-act="item-new" ${canWrite ? "" : "disabled"}>Новий товар</button>`) +
+  `<div class="filters"><label>Пошук<input type="search" id="itsearch" value="${esc(ui.itSearch)}" placeholder="Назва, код, штрихкод"></label><label>Група<select id="itgroup"><option value="all">Усі групи</option>${groups().map(g => `<option ${g === ui.itGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></label> ${csvBtn()}</div>
+  <div class="tbl"><table><thead><tr><th>Найменування</th><th>Група</th><th>Од.</th><th>Код</th><th class="n">Закупівля</th><th class="n">Роздріб</th><th class="n">На складі</th></tr></thead><tbody>
+  ${items.slice(0, 600).map(i => `<tr class="click" data-item="${i.id}"><td><b>${esc(i.name)}</b></td><td>${esc(i.group || "")}</td><td>${esc(i.unit || "")}</td><td class="muted">${esc(i.cbCode || "")}</td><td class="n">${money(i.buy)}</td><td class="n">${money(i.price)}</td><td class="n ${stockOf(i.id) < 0 ? "neg" : ""}">${qtyf(stockOf(i.id))}</td></tr>`).join("")}</tbody></table></div>${items.length > 600 ? `<div class="hint">Показано перші 600 — уточніть пошук.</div>` : ""}`;
+}
+function openItem(o){ edit = JSON.parse(JSON.stringify(o)); edit._col = "items";
+  const used = !o._new && S.docs.some(d => (d.lines || []).some(l => l.item === o.id));
+  openModal(`<div class="sheet narrow" role="dialog" aria-modal="true"><div class="sh-h"><h2>${o._new ? "Новий товар" : esc(o.name)}</h2><button class="x" data-act="close" aria-label="Закрити">×</button></div>
+  <div class="sh-b"><div class="fgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label style="grid-column:1/-1">Найменування<input type="text" data-r="name" value="${esc(edit.name || "")}"></label>
+    <label>Група<input type="text" data-r="group" list="glist" value="${esc(edit.group || "")}"><datalist id="glist">${groups().map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
+    <label>Одиниця<select data-r="unit">${["кг","шт","уп","л","ящ"].map(u => `<option ${u === (edit.unit || "шт") ? "selected" : ""}>${u}</option>`).join("")}</select></label>
+    <label>Код (Checkbox)<input type="text" data-r="cbCode" value="${esc(edit.cbCode || "")}"></label>
+    <label>Штрихкод<input type="text" data-r="barcode" value="${esc(edit.barcode || "")}"></label>
+    <label>Закупівельна ціна, ₴<input type="number" step="0.01" data-r="buy" value="${esc(edit.buy ?? "")}"></label>
+    <label>Роздрібна ціна, ₴<input type="number" step="0.01" data-r="price" value="${esc(edit.price ?? "")}"></label>
+    <label>Основний постачальник<select data-r="supplier"><option value="">—</option>${sortBy("suppliers").map(s => `<option value="${s.id}" ${s.id === edit.supplier ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+    <label>Мін. залишок на складі<input type="number" step="0.001" data-r="whMin" value="${esc(edit.whMin ?? "")}"></label>
+  </div>${used ? `<div class="hint">Товар є в накладних — видалити не можна.</div>` : ""}</div>
+  <div class="sh-f"><div>${o._new || used ? "" : `<button class="btn danger" data-act="ref-del">Видалити</button>`}</div><div class="actions"><button class="btn" data-act="close">Скасувати</button><button class="btn pri" data-act="ref-save" ${canWrite ? "" : "disabled"}>Зберегти</button></div></div></div>`); }
+async function saveRef(){ const o = JSON.parse(JSON.stringify(edit)), col = o._col; delete o._col; delete o._new; delete o._arm;
+  if (!String(o.name || "").trim()) return toast("Заповніть назву.", "neg");
+  o.name = o.name.trim(); if (col === "items") { o.buy = num(o.buy); o.price = num(o.price); o.whMin = num(o.whMin); o.group = (o.group || "").trim() || "Без групи"; o.unit = o.unit || "шт"; }
+  try { await put(col, o); toast("Збережено"); closeModal(); } catch (e) { toast(writeErr(e), "neg"); } }
+function vOrg(){ const o = org();
+  const F = [["name","Назва складу / організації"],["code","ЄДРПОУ"],["address","Адреса складу"],["account","Р/р, банк, МФО"],["phone","Телефон"],["sender","Відвантажив (ПІБ, посада)"],["director","Керівник"]];
+  return top("Реквізити складу", "Друкуються в шапці накладних") + `<div class="card pad" style="max-width:720px"><div class="fgrid" style="grid-template-columns:1fr">${F.map(([k, l]) => `<label>${l}<input type="text" id="org_${k}" value="${esc(o[k] || "")}"></label>`).join("")}</div>
+  <div class="actions" style="margin-top:14px;justify-content:flex-end"><button class="btn pri" data-act="org-save" ${canWrite ? "" : "disabled"}>Зберегти реквізити</button></div></div>`; }
+
+/* ---------- document editor ---------- */
+function openModal(h){ const m = $("#modal"); m.innerHTML = h; m.hidden = false; }
+function closeModal(){ isrClose(); $("#modal").hidden = true; $("#modal").innerHTML = ""; edit = null; }
+function newDoc(type){
+  const d = {id: uid("d"), type, num: nextNum(type), date: today(), posted: false, created: Date.now(), lines: [{item: "", qty: "", price: ""}], note: ""};
+  if (type === "in") { d.supplier = ""; d.supNum = ""; d.supDate = today(); }
+  else { d.shop = ""; d.priceType = "buy"; d.accepted = false; }
+  edit = d; edit._new = true; renderDoc();
+}
+function openDoc(d){ edit = JSON.parse(JSON.stringify(d)); if (!edit.lines.length || edit.lines[edit.lines.length - 1].item) edit.lines.push({item: "", qty: "", price: ""}); renderDoc(); }
+function priceFor(it){ return edit.type === "in" ? num(it.buy) : edit.priceType === "sale" ? num(it.price) : (ledger().avg.get(it.id) || num(it.buy)); }
+function renderDoc(){
+  const d = edit, t = TYPES[d.type], ro = !canWrite || (d.posted && d.type === "out" && d.accepted);
+  const f = [`<label>Дата<input type="date" data-h="date" value="${esc(d.date)}" ${ro ? "disabled" : ""}></label>`];
+  if (d.type === "in") f.push(`<label>Постачальник<select data-h="supplier" ${ro ? "disabled" : ""}><option value="">— виберіть —</option>${sortBy("suppliers").map(s => `<option value="${s.id}" ${s.id === d.supplier ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`,
+    `<label>№ накладної постачальника<input type="text" data-h="supNum" value="${esc(d.supNum || "")}" ${ro ? "disabled" : ""}></label>`, `<label>Дата накладної постачальника<input type="date" data-h="supDate" value="${esc(d.supDate || "")}" ${ro ? "disabled" : ""}></label>`);
+  else f.push(`<label>Магазин<select data-h="shop" ${ro ? "disabled" : ""}><option value="">— виберіть —</option>${sortBy("shops").map(s => `<option value="${s.id}" ${s.id === d.shop ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`,
+    `<label>Ціни в накладній<select data-h="priceType" ${ro ? "disabled" : ""}><option value="buy" ${d.priceType !== "sale" ? "selected" : ""}>Закупівельні (собівартість)</option><option value="sale" ${d.priceType === "sale" ? "selected" : ""}>Роздрібні</option></select></label>`);
+  const lines = d.lines.map((l, i) => { const it = itemOf(l.item), st = it ? stockOf(it.id) : null;
+    return `<tr><td class="i">${i + 1}</td><td><div class="isr"><input type="text" class="isr-in" data-isr="${i}" value="${esc(it ? it.name : "")}" placeholder="Назва, код або штрихкод…" autocomplete="off" ${ro ? "disabled" : ""}></div></td>
+    <td class="muted">${d.type === "in" && !ro ? (() => { const cur = l.unit || it?.unit || "кг"; return `<select class="usel" data-l="${i}:unit" aria-label="Одиниця виміру">${(UNITS.includes(cur) ? UNITS : [cur, ...UNITS]).map(u => `<option ${cur === u ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`; })() : esc((d.type === "in" && l.unit) || it?.unit || "")}</td><td class="n muted">${st === null ? "" : qtyf(st)}</td>
+    <td class="n"><input class="q" type="number" step="0.001" min="0" data-l="${i}:qty" value="${esc(l.qty ?? "")}" ${ro ? "disabled" : ""} aria-label="Кількість"></td>
+    <td class="n"><input class="q" type="number" step="0.01" min="0" data-l="${i}:price" value="${esc(l.price ?? "")}" ${ro ? "disabled" : ""} aria-label="Ціна"></td>
+    <td class="n" id="ls${i}">${money(num(l.qty) * num(l.price))}</td>${d.type === "in" ? (() => { const sv = l.item ? saleOf(l) : ""; const m = l.item ? mkp(num(l.price), saleOf(l)) : null;
+      return `<td class="n"><input class="q" type="number" step="0.01" min="0" data-l="${i}:sale" value="${esc(sv === "" ? "" : sv)}" ${ro ? "disabled" : ""} aria-label="Ціна продажу"></td><td class="n" id="lss${i}">${l.item ? money(num(l.qty) * saleOf(l)) : ""}</td><td class="n muted" id="lmk${i}">${m === null ? "" : m.toLocaleString("uk-UA") + "%"}</td>`; })() : ""}<td>${ro ? "" : `<button class="x" data-rm="${i}" aria-label="Видалити рядок">×</button>`}</td></tr>`; }).join("");
+  const [sc, stx] = docStatus(d);
+  openModal(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.name)}">
+  <div class="sh-h"><div><h2>${esc(t.name)} ${esc(d.num)}</h2><div class="hint" style="margin-top:4px"><span class="pill ${d._new ? "draft" : sc}">${d._new ? "Нова" : stx}</span>${d.imported ? ` <span class="pill t">імпорт</span>` : ""}${d.accepted ? ` · прийнято ${dfmt(d.acceptedDate)}` : ""}${d.by ? ` · створив: ${esc(uname(d.by))}` : ""}${d.editBy && d.editBy !== d.by ? ` · змінив: ${esc(uname(d.editBy))}` : ""}${d.opening ? ` · <span class="pill t">введення залишків</span>` : ""}</div></div><button class="x" data-act="close" aria-label="Закрити">×</button></div>
+  <div class="sh-b"><div class="fgrid">${f.join("")}</div>
+  <div class="tbl"><table class="lines"><thead><tr><th>№</th><th style="min-width:260px">Товар</th><th>Од.</th><th class="n">На складі</th><th class="n">К-сть</th>${d.type === "in" ? `<th class="n">Ціна закуп., ₴</th><th class="n">Сума закуп., ₴</th><th class="n">Ціна продажу, ₴</th><th class="n">Сума продажу, ₴</th><th class="n">Націнка</th>` : `<th class="n">Ціна, ₴</th><th class="n">Сума, ₴</th>`}<th></th></tr></thead><tbody>${lines}</tbody></table></div>
+  ${ro ? "" : `<div class="actions"><button class="btn sm" data-act="line-add">+ Рядок</button>${d.type === "out" ? `<button class="btn sm" data-act="reprice">Перерахувати ціни</button>` : ""}<button class="btn sm danger ${d._clr ? "arm" : ""}" data-act="lines-clear">${d._clr ? "Точно видалити всі рядки?" : "Видалити всі рядки"}</button></div>`}
+  <label class="fgrid" style="grid-template-columns:1fr"><span class="hint">Коментар</span><input type="text" data-h="note" value="${esc(d.note || "")}" ${ro ? "disabled" : ""}></label></div>
+  <div class="sh-f"><div class="actions">${d._new || ro ? "" : `<button class="btn danger ${d._arm ? "arm" : ""}" data-act="doc-del">${d._arm ? "Точно видалити?" : "Видалити"}</button>`}${d._new ? "" : `${DIRECT ? `<button class="btn" data-pick="print:${d.id}">Друк ▾</button>${d.type === "out" ? `<button class="btn" data-print="${d.id}">ТТН / перегляд</button>` : ""}` : `<button class="btn" data-print="${d.id}">Друк</button>`}<button class="btn" data-pick="xls:${d.id}">Зберегти в Excel ▾</button>`}</div>
+  <div class="actions"><span class="hint">Разом${d.type === "in" ? " закуп." : ""}:</span> <span class="total" id="dtotal">${money(docTotal(d))} ₴</span>${d.type === "in" ? ` <span class="hint">продаж:</span> <span class="total" id="dsale">${money(docSaleTotal(d))} ₴</span>` : ""}
+  ${d.type === "out" && d.posted && canWrite ? (d.accepted ? `<button class="btn" data-act="unaccept">Зняти позначку приймання</button>` : `<button class="btn" data-act="accept">Магазин прийняв</button>`) : ""}
+  ${ro ? "" : d.posted ? `<button class="btn" data-act="doc-save">Скасувати проведення</button>` : `<button class="btn" data-act="doc-save">Зберегти чернетку</button>`}
+  ${ro ? "" : `<button class="btn pri" data-act="doc-post">${d.type === "out" ? "Провести (відвантажити)" : "Провести (оприбуткувати)"}</button>`}</div></div></div>`);
+  setTimeout(markFrac, 0);
+}
+function showFracFix(ids){ document.getElementById("fracfix")?.remove(); const host = document.querySelector('#modal [data-act="doc-post"]')?.parentElement; if (!host || !canWrite) return;
+  const b = document.createElement("div"); b.id = "fracfix"; b.className = "banner"; b.style.cssText = "margin:0 0 10px;flex-basis:100%";
+  b.innerHTML = `<span>Якщо це ваговий товар (${ids.map(id => esc(itemOf(id)?.name || "")).slice(0, 4).join(", ")}${ids.length > 4 ? "…" : ""}) — у нього неправильна одиниця виміру.</span> <button class="btn" data-act="frac-kg" data-ids="${ids.join(",")}">Перевести ${ids.length > 1 ? ids.length + " товару" : "товар"} у кг</button>`;
+  host.parentElement.insertBefore(b, host); }
+async function fracToKg(ids){ try { for (const id of ids) { const it = itemOf(id); if (!it) continue; const o = Object.assign({}, it, {unit: "кг"}); await put("items", o); Object.assign(it, {unit: "кг"}); } document.getElementById("fracfix")?.remove(); markFrac(); if (edit) renderDoc(); toast("Одиницю виміру змінено на кг. Тепер можна провести накладну."); } catch (e) { toast(writeErr(e), "neg"); } }
+function markFrac(){ if (!edit) return; edit.lines.forEach((l, i) => { const el = document.querySelector(`[data-l="${i}:qty"]`); if (!el) return; const it = itU(l);
+  const bad = !!it && !fracAllowed(it) && l.qty !== "" && isFrac(l.qty); el.classList.toggle("bad", bad); el.title = bad ? "Штучний товар — лише ціла кількість" : ""; }); }
+const UNITS = ["кг", "шт", "уп", "л", "ящ"];
+const itU = l => { const it = itemOf(l.item); return it && l.unit && l.unit !== it.unit ? Object.assign({}, it, {unit: l.unit}) : it; };
+const saleOf = l => l.sale !== undefined && l.sale !== "" ? num(l.sale) : num(itemOf(l.item)?.price);
+const mkp = (buy, sale) => buy > 0 && sale > 0 ? Math.round((sale / buy - 1) * 1000) / 10 : null;
+const docSaleTotal = d => r2((d.lines || []).filter(l => l.item).reduce((t, l) => t + num(l.qty) * saleOf(l), 0));
+function refreshSums(){ if (!edit) return; edit.lines.forEach((l, i) => { const c = document.getElementById("ls" + i); if (c) c.textContent = money(num(l.qty) * num(l.price)); if (edit.type === "in") { const ss = document.getElementById("lss" + i); if (ss) ss.textContent = l.item ? money(num(l.qty) * saleOf(l)) : ""; const mm = document.getElementById("lmk" + i); if (mm) { const v = l.item ? mkp(num(l.price), saleOf(l)) : null; mm.textContent = v === null ? "" : v.toLocaleString("uk-UA") + "%"; } } }); const st = $("#dsale"); if (st) st.textContent = money(docSaleTotal(edit)) + " ₴"; const t = $("#dtotal"); if (t) t.textContent = money(docTotal(edit)) + " ₴"; markFrac(); }
+function cleanDoc(){ const d = JSON.parse(JSON.stringify(edit)); for (const k of ["_new", "_arm", "_clr"]) delete d[k];
+  d.lines = d.lines.filter(l => l.item).map(l => Object.assign({item: l.item, qty: num(l.qty), price: num(l.price), sum: r2(num(l.qty) * num(l.price))}, d.type === "in" ? Object.assign({sale: r2(saleOf(l))}, l.unit ? {unit: l.unit} : {}) : {}));
+  if (d.type === "in") d.saleTotal = docSaleTotal(d);
+  d.total = docTotal(d); d.updated = Date.now(); return d; }
+async function saveDoc(post){
+  const d = cleanDoc(); d.posted = post;
+  if (d.type === "in") { const done = new Set(); for (const l of d.lines) { const it = itemOf(l.item); if (!it || !l.unit || l.unit === it.unit || done.has(it.id)) continue; done.add(it.id);
+      try { await put("items", Object.assign({}, it, {unit: l.unit})); const k = S.items.findIndex(x => x.id === it.id); if (k >= 0 && mode !== "db") S.items[k] = Object.assign({}, it, {unit: l.unit}); } catch (e) { return toast(writeErr(e), "neg"); } }
+    for (const l of d.lines) delete l.unit; for (const l of edit.lines) delete l.unit; }
+  const frac = d.lines.filter(l => !fracAllowed(itU(l)) && isFrac(l.qty)).map(l => itemOf(l.item).name);
+  if (frac.length) { markFrac(); const ids = [...new Set(d.lines.filter(l => !fracAllowed(itU(l)) && isFrac(l.qty)).map(l => l.item))]; showFracFix(ids); return toast("Дробова кількість у штучного товару: " + frac.slice(0, 3).join(", ") + (frac.length > 3 ? " і ще " + (frac.length - 3) : "") + ". Вкажіть ціле число або переведіть товар у кг.", "neg"); }
+  if (post) {
+    if (!d.date) return toast("Вкажіть дату.", "neg");
+    if (d.type === "in" && !d.supplier && !d.opening) return toast("Виберіть постачальника.", "neg");
+    if (d.type === "out" && !d.shop) return toast("Виберіть магазин.", "neg");
+    if (!d.lines.length) return toast("Додайте хоча б один товар.", "neg");
+    if (d.lines.some(l => !(l.qty > 0))) return toast("У кожному рядку кількість має бути більшою за нуль.", "neg");
+    if (d.type === "out" && !org().allowNegative) {
+      const prev = byId("docs", d.id), back = new Map(); if (prev && prev.posted && prev.type === "out") for (const l of prev.lines) back.set(l.item, (back.get(l.item) || 0) + num(l.qty));
+      const need = new Map(); for (const l of d.lines) need.set(l.item, (need.get(l.item) || 0) + l.qty);
+      const short = [...need].filter(([id, q]) => q > stockOf(id) + (back.get(id) || 0) + 1e-9).map(([id, q]) => `${itemOf(id).name} (потрібно ${qtyf(q)}, є ${qtyf(stockOf(id) + (back.get(id) || 0))})`);
+      if (short.length) return toast("Не вистачає на складі: " + short.slice(0, 3).join("; ") + (short.length > 3 ? ` і ще ${short.length - 3}` : "") + ".", "neg");
+    }
+  }
+  if (!post && d.type === "out") { d.accepted = false; delete d.acceptedDate; }
+  try { await put("docs", d);
+    if (post && d.type === "in") for (const l of d.lines) { const it = itemOf(l.item); if (!it) continue; const nb = r2(l.price), ns = r2(num(l.sale)); if ((nb > 0 && nb !== r2(num(it.buy))) || (ns > 0 && ns !== r2(num(it.price)))) { try { await put("items", Object.assign({}, it, nb > 0 ? {buy: l.price} : {}, ns > 0 ? {price: ns} : {})); } catch (_) {} } }
+    toast(post ? `${TYPES[d.type].short} ${d.num} ${TYPES[d.type].done}` : `${d.num} збережено як чернетку`); closeModal(); } catch (e) { toast(writeErr(e), "neg"); }
+}
+
+/* ---------- item search box ---------- */
+const ISR = {list: null, idx: 0, row: null, hits: []};
+function itemSearch(q){ const t = nrm(q); if (!t) return []; const w = t.split(" "), out = [];
+  for (const it of S.items) { const name = nrm(it.name), code = String(it.cbCode || ""), bar = String(it.barcode || "");
+    if (code === t || (bar && bar === t)) { out.push([0, it]); continue; }
+    if (!w.every(x => (name + " " + nrm(it.group) + " " + code + " " + bar).includes(x))) continue;
+    out.push([name.startsWith(t) ? 1 : 2, it]); }
+  return out.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "uk")).slice(0, 40).map(x => x[1]); }
+function isrClose(){ if (ISR.list) { ISR.list.remove(); ISR.list = null; } }
+function isrShow(inp){
+  ISR.hits = itemSearch(inp.value); ISR.row = inp.dataset.isr; ISR.idx = 0;
+  if (!ISR.list) { ISR.list = document.createElement("div"); ISR.list.className = "isr-list"; document.body.appendChild(ISR.list); }
+  const r = inp.getBoundingClientRect(), below = window.innerHeight - r.bottom;
+  Object.assign(ISR.list.style, {left: Math.max(8, r.left) + "px", width: Math.max(r.width, Math.min(520, window.innerWidth - 16)) + "px"});
+  if (below > 240 || below > r.top) Object.assign(ISR.list.style, {top: (r.bottom + 4) + "px", bottom: "", maxHeight: Math.max(160, below - 16) + "px"});
+  else Object.assign(ISR.list.style, {top: "", bottom: (window.innerHeight - r.top + 4) + "px", maxHeight: Math.max(160, r.top - 16) + "px"});
+  ISR.list.innerHTML = ISR.hits.length ? ISR.hits.map((it, k) => `<div class="isr-opt ${k ? "" : "on"}" data-isr-pick="${it.id}"><div><b>${esc(it.name)}</b><span class="hint"> · ${esc(it.group || "")}${it.cbCode ? " · код " + esc(it.cbCode) : ""}</span></div><div class="isr-r"><span class="num">${money(edit ? priceFor(it) : it.price)} ₴</span><span class="hint ${stockOf(it.id) <= 0 ? "neg" : ""}">склад ${qtyf(stockOf(it.id))} ${esc(it.unit || "")}</span></div></div>`).join("")
+    : `<div class="isr-empty">${inp.value.trim() ? (edit && edit.type === "in" && canWrite ? "Такого товару ще немає." : "Не знайдено. Додайте товар у довідник «Товари».") : "Введіть назву, код або відскануйте штрихкод"}</div>`;
+  const q = inp.value.trim();
+  if (q.length >= 2 && edit && edit.type === "in" && canWrite && ISR.row !== "card" && !S.items.some(it => nrm(it.name) === nrm(q))) {
+    const ln = edit.lines[+ISR.row] || {}; ISR.list.insertAdjacentHTML("beforeend", `<div class="isr-opt isr-new ${ISR.hits.length ? "" : "on"}" data-isr-new="${esc(q)}"><div><b>+ Створити товар «${esc(q)}»</b><span class="hint"> · од. ${esc(ln.unit || "кг")}</span></div></div>`); }
+}
+async function isrCreate(row, name){
+  isrClose(); const l = edit?.lines?.[+row]; if (!l) return;
+  const it = {id: uid("i"), name, group: "Без групи", unit: l.unit || "кг", cbCode: "", barcode: "", buy: 0, price: 0, supplier: edit.supplier || ""};
+  try { await put("items", it); if (!S.items.some(x => x.id === it.id)) S.items.push(it); } catch (e) { return toast(writeErr(e), "neg"); }
+  toast(`Товар «${name}» додано в довідник`); l._u = 1; l.unit = it.unit; isrPick(row, it.id); }
+function isrMove(dir){ if (!ISR.list || !ISR.hits.length) return; ISR.idx = (ISR.idx + dir + ISR.hits.length) % ISR.hits.length; ISR.list.querySelectorAll(".isr-opt").forEach((el, k) => el.classList.toggle("on", k === ISR.idx)); ISR.list.querySelector(".on")?.scrollIntoView({block: "nearest"}); }
+function isrPick(row, id){
+  isrClose();
+  if (row === "card") { ui.cardItem = id; render(); return; }
+  const i = +row, l = edit?.lines?.[i]; if (!l) return; l.item = id; l.price = r2(priceFor(itemOf(id))); if (edit?.type === "in") { l.sale = r2(num(itemOf(id)?.price)); if (!l._u) delete l.unit; }
+  if (i === edit.lines.length - 1) edit.lines.push({item: "", qty: "", price: ""});
+  edit._arm = false; renderDoc(); const q = document.querySelector(`[data-l="${i}:qty"]`); q?.focus(); q?.select?.();
+}
+document.addEventListener("input", e => { if (e.target.dataset?.isr !== undefined) isrShow(e.target); });
+document.addEventListener("focusin", e => { if (e.target.dataset?.isr !== undefined) { e.target.select(); isrShow(e.target); } });
+document.addEventListener("focusout", e => { if (e.target.dataset?.isr !== undefined) setTimeout(() => { if (document.activeElement?.dataset?.isr === undefined) isrClose(); }, 150); });
+document.addEventListener("keydown", e => { const t = e.target; if (t.dataset?.isr === undefined) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); ISR.list ? isrMove(1) : isrShow(t); } else if (e.key === "ArrowUp") { e.preventDefault(); isrMove(-1); }
+  else if (e.key === "Enter") { e.preventDefault(); if (ISR.hits.length) isrPick(t.dataset.isr, ISR.hits[ISR.idx].id); else { const n = ISR.list?.querySelector("[data-isr-new]"); if (n) isrCreate(t.dataset.isr, n.dataset.isrNew); } }
+  else if (e.key === "Escape" && ISR.list) { e.preventDefault(); e.stopPropagation(); isrClose(); } }, true);
+document.addEventListener("mousedown", e => { const nw = e.target.closest?.("[data-isr-new]"); if (nw) { e.preventDefault(); isrCreate(ISR.row, nw.dataset.isrNew); return; } const o = e.target.closest?.("[data-isr-pick]"); if (o) { e.preventDefault(); isrPick(ISR.row, o.dataset.isrPick); } });
+document.addEventListener("scroll", e => { if (ISR.list && !e.target.closest?.(".isr-list")) isrClose(); }, true);
+
+/* ---------- printing ---------- */
+function waybillHTML(d, copies){
+  const o = org(), t = TYPES[d.type], L = (d.lines || []).filter(l => l.item), tot = docTotal(d);
+  const from = d.type === "in" ? byId("suppliers", d.supplier) || {} : {name: o.name || "Склад", address: o.address, code: o.code};
+  const to = d.type === "in" ? {name: o.name || "Склад", address: o.address, code: o.code} : byId("shops", d.shop) || {};
+  const qtyTot = L.reduce((s, l) => s + num(l.qty), 0);
+  const one = `<div style="display:flex;justify-content:space-between;gap:20px;font-size:11px"><div><b>${esc(o.name || "")}</b>${o.code ? "<br>ЄДРПОУ " + esc(o.code) : ""}${o.address ? "<br>" + esc(o.address) : ""}</div><div style="text-align:right">${o.phone ? "тел. " + esc(o.phone) : ""}</div></div>
+  <h1>${t.printTitle} № ${esc(d.num)}</h1><div class="c">від ${dfmt(d.date)} р.${d.supNum ? ` · накладна постачальника № ${esc(d.supNum)}${d.supDate ? " від " + dfmt(d.supDate) : ""}` : ""}</div>
+  <table style="margin:12px 0 8px"><tr><td class="np" style="width:50%;vertical-align:top;padding-right:12px"><b>Постачальник:</b> ${esc(from.name || "—")}${from.code ? ", код ЄДРПОУ " + esc(from.code) : ""}${from.address ? "<br>" + esc(from.address) : ""}${d.type === "out" && o.account ? "<br>" + esc(o.account) : ""}${d.type === "out" && o.phone ? "<br>тел. " + esc(o.phone) : ""}</td>
+  <td class="np" style="vertical-align:top"><b>${d.type === "in" ? "Одержувач (склад)" : "Одержувач (магазин)"}:</b> ${esc(to.name || "—")}${to.address ? "<br>" + esc(to.address) : ""}</td></tr></table>
+  <table><thead><tr><th style="width:28px">№</th><th style="width:60px">Код</th><th>Найменування товару</th><th style="width:40px">Од.</th><th style="width:70px">Кількість</th><th style="width:80px">Ціна, грн</th><th style="width:90px">Сума, грн</th></tr></thead><tbody>
+  ${L.map((l, i) => { const it = itemOf(l.item) || {}; return `<tr><td class="c">${i + 1}</td><td class="c">${esc(it.cbCode || "")}</td><td>${esc(it.name || "?")}</td><td class="c">${esc(it.unit || "")}</td><td class="r">${qtyf(l.qty)}</td><td class="r">${money(l.price)}</td><td class="r">${money(lineSum(l))}</td></tr>`; }).join("")}
+  <tr><td class="np" colspan="4" style="text-align:right;padding-right:6px;border:0"><b>Разом:</b></td><td class="r"><b>${qtyf(qtyTot)}</b></td><td class="r"></td><td class="r"><b>${money(tot)}</b></td></tr></tbody></table>
+  <p style="margin:8px 0 2px">Всього найменувань: ${L.length}, на суму: <b>${money(tot)} грн</b></p><p style="margin:0"><b>${uaWords(tot)}</b>${d.priceType === "sale" ? " (у роздрібних цінах)" : ""}</p>
+  ${d.note ? `<p style="margin:6px 0 0">Примітка: ${esc(d.note)}</p>` : ""}
+  ${d.type === "out" ? `<p style="margin:6px 0 0">Через ______________________________ за довіреністю серії ______ № ________ від «____» ____________ 20___ р.</p>` : ""}
+  <table style="margin-top:22px"><tr><td class="np" style="width:50%">${d.type === "out" ? "Від постачальника" : "Відвантажив"}: ____________________ ${esc(d.type === "out" ? (o.sender || "") : "")}</td><td class="np">Отримав(ла): ____________________</td></tr>
+  <tr><td class="np" style="padding-top:14px">М.П.</td><td class="np" style="padding-top:14px">Дата отримання: «____» ______________ 20___ р.</td></tr></table>`;
+  return copies === 2 ? one + `<div class="cut"></div>` + one : one;
+}
+/* ---------- ТТН (товарно-транспортна накладна) ---------- */
+const TTN_F = [["car","Автомобіль (марка, модель, номер)"],["trailer","Причіп / напівпричіп"],["carrier","Автомобільний перевізник"],["driver","Водій (ПІБ)"],["license","Посвідчення водія №"],["loadFrom","Пункт навантаження"],["places","Кількість місць"],["mass","Маса брутто, т"],["vat","У т.ч. ПДВ"]];
+function ttnData(d){ const o = org(), saved = byId("settings", "ttn") || {}; ui.ttn = ui.ttn && ui.ttn._doc === d.id ? ui.ttn : {_doc: d.id, car: saved.car || "", trailer: saved.trailer || "", carrier: saved.carrier || "", driver: saved.driver || "", license: saved.license || "", loadFrom: saved.loadFrom || o.address || "", places: "", mass: "", vat: saved.vat || "без ПДВ"}; return ui.ttn; }
+function ttnHTML(d){
+  const o = org(), s = byId("shops", d.shop) || {}, T = ttnData(d), L = (d.lines || []).filter(l => l.item), tot = docTotal(d);
+  const MON = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+  const kgT = L.reduce((t, l) => t + (itemOf(l.item)?.unit === "кг" ? num(l.qty) : 0), 0) / 1000;
+  const mass = T.mass || (kgT ? String(Math.round(kgT * 1000) / 1000).replace(".", ",") : "");
+  const v = x => x ? esc(x) : "_______________________________";
+  const row = (l, x) => `<tr><td class="np" style="width:34%;padding:3px 8px 3px 0;vertical-align:top">${l}</td><td class="np" style="border-bottom:1px solid #444;padding:3px 0">${x}</td></tr>`;
+  return `<div class="r" style="font-size:10px">Додаток 7 до Правил перевезень вантажів автомобільним транспортом в Україні</div>
+  <h1>ТОВАРНО-ТРАНСПОРТНА НАКЛАДНА № ${esc(d.num)}</h1><div class="c">«${d.date.slice(8, 10)}» ${MON[+d.date.slice(5, 7) - 1]} ${d.date.slice(0, 4)} р.</div>
+  <table style="margin:10px 0">
+  ${row("Автомобіль", v(T.car))}${row("Причіп / напівпричіп", v(T.trailer))}${row("Вид перевезень", "автомобільні")}
+  ${row("Автомобільний перевізник", v(T.carrier))}${row("Водій", v(T.driver) + (T.license ? ", посвідчення водія № " + esc(T.license) : ""))}
+  ${row("Замовник", esc(o.name || "") + (o.code ? ", код ЄДРПОУ " + esc(o.code) : ""))}
+  ${row("Вантажовідправник", esc(o.name || "") + (o.code ? ", код ЄДРПОУ " + esc(o.code) : "") + (o.address ? ", " + esc(o.address) : ""))}
+  ${row("Вантажоодержувач", esc(s.name || "—") + (s.address ? ", " + esc(s.address) : ""))}
+  ${row("Пункт навантаження", v(T.loadFrom))}${row("Пункт розвантаження", v(s.address || s.name))}${row("Переадресування вантажу", "_______________________________")}
+  ${row("Відпуск дозволив", "__________________ " + esc(o.director || ""))}${row("Усього відпущено на загальну суму", `<b>${uaWords(tot)}</b>, у т.ч. ПДВ ${esc(T.vat || "")}`)}
+  ${row("Супровідні документи на вантаж", `Видаткова накладна № ${esc(d.num)} від ${dfmt(d.date)}`)}${row("Кількість місць / маса брутто, т", `${v(T.places)} / ${mass ? esc(mass) : "________"}`)}
+  </table>
+  <div class="c" style="font-weight:700;margin:8px 0 4px">ВІДОМОСТІ ПРО ВАНТАЖ</div>
+  <table><thead><tr><th style="width:24px">№</th><th>Найменування вантажу</th><th style="width:44px">Од. вим.</th><th style="width:60px">Кількість</th><th style="width:72px">Ціна, грн</th><th style="width:84px">Сума, грн</th><th style="width:90px">З вантажем прямують документи</th><th style="width:60px">Маса брутто, т</th></tr></thead><tbody>
+  ${L.map((l, i) => { const it = itemOf(l.item) || {}; return `<tr><td class="c">${i + 1}</td><td>${esc(it.name || "?")}</td><td class="c">${esc(it.unit || "")}</td><td class="r">${qtyf(l.qty)}</td><td class="r">${money(l.price)}</td><td class="r">${money(lineSum(l))}</td><td class="c">${i ? "" : "видаткова накладна"}</td><td class="r">${it.unit === "кг" ? String(Math.round(num(l.qty)) / 1000).replace(".", ",") : ""}</td></tr>`; }).join("")}
+  <tr><td class="np" colspan="5" style="text-align:right;padding-right:6px;border:0"><b>Усього:</b></td><td class="r"><b>${money(tot)}</b></td><td></td><td class="r"><b>${mass ? esc(mass) : ""}</b></td></tr></tbody></table>
+  <table style="margin-top:18px"><tr><td class="np" style="width:50%;padding-bottom:12px">Здав (відповідальна особа вантажовідправника)<br>____________________ ${esc(o.sender || "")}</td><td class="np" style="padding-bottom:12px">Прийняв водій / експедитор<br>____________________ ${esc(T.driver || "")}</td></tr>
+  <tr><td class="np">Здав водій / експедитор<br>____________________ ${esc(T.driver || "")}</td><td class="np">Прийняв (відповідальна особа вантажоодержувача)<br>____________________</td></tr></table>
+  <div class="c" style="font-weight:700;margin:14px 0 4px">ВАНТАЖНО-РОЗВАНТАЖУВАЛЬНІ ОПЕРАЦІЇ</div>
+  <table><thead><tr><th>Операція</th><th>Маса брутто, т</th><th>Прибуття</th><th>Вибуття</th><th>Простій</th><th>Підпис відповідальної особи</th></tr></thead><tbody><tr><td>Навантаження</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Розвантаження</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>`;
+}
+function printBody(d){ return ui.printForm === "ttn" && d.type === "out" ? ttnHTML(d) : waybillHTML(d, ui.printCopies || 1); }
+function openPrint(id){
+  const d = byId("docs", id) || (edit && edit.id === id ? cleanDoc() : null); if (!d) return;
+  const c = ui.printCopies || 1; if (d.type !== "out") ui.printForm = "wb";
+  const ttn = ui.printForm === "ttn" && d.type === "out", T = ttn ? ttnData(d) : null;
+  openModal(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Друк накладної"><div class="sh-h"><div><h2>Друк: ${esc(TYPES[d.type].short)} ${esc(d.num)}</h2><div class="hint">Так документ виглядатиме на аркуші А4</div></div><button class="x" data-act="close" aria-label="Закрити">×</button></div>
+  <div class="sh-b"><div class="filters">${d.type === "out" ? `<div class="seg"><button data-pform="wb" class="${ttn ? "" : "on"}">Видаткова накладна</button><button data-pform="ttn" class="${ttn ? "on" : ""}">ТТН</button></div>` : ""}${ttn ? "" : `<div class="seg"><button data-copies="1" class="${c === 1 ? "on" : ""}">1 примірник</button><button data-copies="2" class="${c === 2 ? "on" : ""}">2 примірники на аркуші</button></div>`}</div>
+  ${ttn ? `<div class="fgrid">${TTN_F.map(([k, l]) => `<label>${l}<input type="text" data-ttn="${k}" value="${esc(T[k] || "")}" ${k === "mass" ? `placeholder="рахується за товарами в кг"` : ""}></label>`).join("")}</div><div class="hint">Автомобіль, перевізник, водій і пункт навантаження запам'ятовуються для наступних ТТН. Реквізити складу — у «Реквізити складу».</div>` : ""}
+  <div class="paper" id="paper">${printBody(d)}</div></div>
+  <div class="sh-f"><span class="hint">${DIRECT ? "Відкриється вікно друку Windows: виберіть принтер або «Зберегти як PDF»." : "Файл відкриється в браузері й одразу запропонує друк (Ctrl+P)."}</span><div class="actions"><button class="btn" data-xls-doc="${d.id}" data-xc="${ttn ? 1 : c}">${DIRECT ? "Зберегти в Excel" : "Завантажити Excel"}</button><button class="btn pri" data-print-file="${d.id}">${DIRECT ? "Друкувати" : "Завантажити для друку"}</button></div></div></div>`);
+}
+async function saveFile(name, data, type){
+  if (!dl) return toast("Завантаження файлів недоступне в цьому вікні. Відкрийте програму на claude.ai.", "neg");
+  try { const r = await dl.save({filename: name, data: data instanceof Blob ? data : new Blob([data], {type})}); if (!r || r.status === "saved") toast("Файл збережено: " + name); }
+  catch (e) { if (e && e.code !== "cancelled" && e.code !== "declined") toast("Файл не збережено: " + (e.message || e.code), "neg"); }
+}
+const DIRECT = !!(window.localApi && window.localApi.saveFile);
+function pickClose(){ document.getElementById("pickmenu")?.remove(); }
+function pickOpen(btn){ const was = document.getElementById("pickmenu")?.dataset.for === btn.dataset.pick; pickClose(); if (was) return;
+  const [kind, id] = btn.dataset.pick.split(":"), m = document.createElement("div"); m.id = "pickmenu"; m.className = "pickmenu"; m.dataset.for = btn.dataset.pick; m.setAttribute("role", "menu");
+  const verb = kind === "print" ? "Друкувати" : "Зберегти";
+  m.innerHTML = `<button role="menuitem" data-pk="${kind}|${id}" data-n="1">${verb}: 1 примірник</button><button role="menuitem" data-pk="${kind}|${id}" data-n="2">${verb}: 2 примірники на аркуші</button>`;
+  document.body.appendChild(m); const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; m.style.top = (r.bottom + h + 6 > innerHeight ? r.top - h - 4 : r.bottom + 4) + "px"; m.querySelector("button").focus(); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") pickClose(); });
+function printNow(html){
+  document.getElementById("printframe")?.remove();
+  const f = document.createElement("iframe"); f.id = "printframe"; f.setAttribute("aria-hidden", "true");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast("Не вдалося відкрити друк: " + (e.message || e), "neg"); } };
+  f.srcdoc = html; document.body.appendChild(f);
+}
+function printFile(id){ const d = byId("docs", id); if (!d) return; const c = ui.printCopies || 1, ttn = ui.printForm === "ttn" && d.type === "out";
+  if (ttn && canWrite) { const T = ui.ttn || {}, prev = byId("settings", "ttn") || {}, nx = {id: "ttn", car: T.car || "", trailer: T.trailer || "", carrier: T.carrier || "", driver: T.driver || "", license: T.license || "", loadFrom: T.loadFrom || "", vat: T.vat || ""}; if (JSON.stringify(Object.assign({}, prev, nx)) !== JSON.stringify(prev)) put("settings", nx).catch(() => {}); }
+  const css = `body{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;margin:0}table{border-collapse:collapse;width:100%;font-size:11.5px}th,td{border:1px solid #444;padding:3px 5px}th{text-align:center}.np{border:0;padding:0}h1{font-size:15px;text-align:center;margin:10px 0 2px}.c{text-align:center}.r{text-align:right}.cut{border-top:1px dashed #999;margin:22px 0}@page{size:A4;margin:12mm}`;
+  const head = `<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>${ttn ? "ТТН" : TYPES[d.type].short} ${d.num}</title><style>${css}</style></head><body>${ttn ? ttnHTML(d) : waybillHTML(d, c)}`;
+  if (DIRECT) return printNow(head + "</body></html>");
+  const html = head + `<script>window.onload=function(){window.print()}<\/script></body></html>`;
+  saveFile(`${ttn ? "ТТН" : d.type === "out" ? "Видаткова" : TYPES[d.type].short} ${d.num} від ${dfmt(d.date)}.html`, html, "text/html"); }
+
+/* ---------- excel ---------- */
+function xlsxBlob(sheets){ const wb = XLSX.utils.book_new(); for (const [name, aoa, widths] of sheets) { const ws = XLSX.utils.aoa_to_sheet(aoa); if (widths) ws["!cols"] = widths.map(w => ({wch: w})); XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); }
+  return new Blob([XLSX.write(wb, {bookType: "xlsx", type: "array"})], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}); }
+/* ---------- оформлений Excel-бланк накладної (власний запис .xlsx зі стилями) ---------- */
+const XS = (() => {
+  const crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files){ const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    for (const [name, text] of files) { const nb = enc.encode(name), db = enc.encode(text), c = crc(db);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nb, db);
+      const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true); e.setUint16(10, 0, true); e.setUint16(12, 0, true); e.setUint16(14, 0x21, true); e.setUint32(16, c, true); e.setUint32(20, db.length, true); e.setUint32(24, db.length, true); e.setUint16(28, nb.length, true); e.setUint32(42, off, true);
+      cen.push(new Uint8Array(e.buffer), nb); off += 30 + nb.length + db.length; }
+    const cs = cen.reduce((t, a) => t + a.length, 0), z = new DataView(new ArrayBuffer(22)); z.setUint32(0, 0x06054b50, true); z.setUint16(8, files.length, true); z.setUint16(10, files.length, true); z.setUint32(12, cs, true); z.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(z.buffer)], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}); }
+  const x = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+  const col = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  // стилі: індекс -> [font, fill, border, numFmt, h, v, wrap]
+  const ST = {base:0, b:1, title:2, ctr:3, th:4, td:5, tdc:6, money:7, q3:8, q0:9, moneyB:10, rB:11, q3B:12, small:13, right:14, lbl:15, val:16, q0B:17, bL:18};
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="#,##0.000"/><numFmt numFmtId="166" formatCode="#,##0"/></numFmts>
+<fonts count="4"><font><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="13"/><name val="Arial"/><family val="2"/></font><font><sz val="9"/><color rgb="FF555555"/><name val="Arial"/><family val="2"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDEDED"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="19">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="164" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="165" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="166" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  // sheet: {name, widths:[], rows:[{h, cells:[[colIdx, value, style]]}], merges:["A1:D1"], landscape}
+  function book(sh){
+    const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}"${r.h ? ` ht="${r.h}" customHeight="1"` : ""}>${(r.cells || []).map(([c, v, s]) => { const ref = col(c) + (ri + 1), st = ` s="${s || 0}"`;
+      if (v === null || v === undefined || v === "") return `<c r="${ref}"${st}/>`;
+      return typeof v === "number" && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; }).join("")}</row>`).join("");
+    const ws = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="13.2"/><cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows}</sheetData>${sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="${sh.landscape ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    const nm = x(String(sh.name).replace(/[\\/?*\[\]:]/g, "_").slice(0, 31));
+    return zip([
+      ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${nm}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">'${nm.replace(/'/g, "''")}'!$A$1:$${col(sh.widths.length - 1)}$${sh.rows.length}</definedName></definedNames></workbook>`],
+      ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ["xl/styles.xml", styles],
+      ["xl/worksheets/sheet1.xml", ws]]);
+  }
+  return {book, ST};
+})();
+function docXls(id, copies){ const d = byId("docs", id) || (edit && edit.id === id ? cleanDoc() : null); if (!d) return; copies = copies === 2 ? 2 : 1;
+  const {ST} = XS, L = (d.lines || []).filter(l => l.item), o = org(), t = TYPES[d.type], tot = docTotal(d);
+  const from = d.type === "in" ? byId("suppliers", d.supplier) || {} : {name: o.name || "Склад", address: o.address, code: o.code, account: o.account, phone: o.phone};
+  const to = d.type === "in" ? {name: o.name || "Склад", address: o.address, code: o.code} : byId("shops", d.shop) || {};
+  const W = [5, 9, 50, 6, 11, 11, 13], R = [], M = [], last = W.length - 1;
+  const add = (cells, h) => { R.push({cells, h}); return R.length; };
+  const span = (r, a, b) => M.push(`${String.fromCharCode(65 + a)}${r}:${String.fromCharCode(65 + b)}${r}`);
+  const fullLine = (text, st, h) => { const r = add([[0, text, st]], h); span(r, 0, last); return r; };
+  let r; const block = () => {
+  r = add([[0, o.name || "", ST.b], [5, o.phone ? "тел. " + o.phone : "", ST.right]]); span(r, 0, 4); span(r, 5, last);
+  const req = [o.code ? "ЄДРПОУ " + o.code : "", o.address || ""].filter(Boolean).join(", "); if (req) fullLine(req, ST.small);
+  add([]);
+  fullLine(`${t.printTitle} № ${d.num}`, ST.title, 20);
+  fullLine(`від ${dfmt(d.date)} р.` + (d.supNum ? ` · накладна постачальника № ${d.supNum}${d.supDate ? " від " + dfmt(d.supDate) : ""}` : ""), ST.ctr);
+  add([]);
+  const party = (label, p, extra) => { const txt = [p.name || "—", p.code ? "код ЄДРПОУ " + p.code : ""].filter(Boolean).join(", ");
+    let q = add([[0, label, ST.lbl], [2, txt, ST.bL]]); span(q, 0, 1); span(q, 2, last);
+    for (const e of [p.address, ...(extra || [])].filter(Boolean)) { q = add([[2, e, ST.val]]); span(q, 2, last); } };
+  party("Постачальник:", from, d.type === "out" ? [o.account, o.phone ? "тел. " + o.phone : ""] : []);
+  party("Одержувач:", to);
+  add([]);
+  add([[0, "№", ST.th], [1, "Код", ST.th], [2, "Найменування товару", ST.th], [3, "Од.", ST.th], [4, "Кількість", ST.th], [5, "Ціна, грн", ST.th], [6, "Сума, грн", ST.th]], 27);
+  const first = R.length + 1;
+  L.forEach((l, i) => { const it = itemOf(l.item) || {}, nm = it.name || "?", kg = it.unit !== "шт" || isFrac(l.qty);
+    add([[0, i + 1, ST.tdc], [1, it.cbCode || "", ST.tdc], [2, nm, ST.td], [3, it.unit || "", ST.tdc], [4, num(l.qty), kg ? ST.q3 : ST.q0], [5, num(l.price), ST.money], [6, r2(lineSum(l)), ST.money]], nm.length > 52 ? 26 : undefined); });
+  const qtyTot = L.reduce((s, l) => s + num(l.qty), 0), allPcs = L.every(l => (itemOf(l.item) || {}).unit === "шт" && !isFrac(l.qty));
+  r = add([[0, "Разом:", ST.rB], [4, r2(qtyTot * 1000) / 1000, allPcs ? ST.q0B : ST.q3B], [5, "", ST.td], [6, tot, ST.moneyB]]); span(r, 0, 3);
+  add([]);
+  fullLine(`Всього найменувань: ${L.length}, на суму: ${money(tot)} грн`, ST.base);
+  fullLine(uaWords(tot) + (d.priceType === "sale" ? " (у роздрібних цінах)" : ""), ST.b);
+  if (d.note) fullLine("Примітка: " + d.note, ST.base);
+  if (d.type === "out") { add([]); fullLine("Через ______________________________ за довіреністю серії ______ № ________ від «____» ____________ 20___ р.", ST.base); }
+  add([]); add([]);
+  r = add([[0, (d.type === "out" ? "Від постачальника: " : "Відвантажив: ") + "_________________ " + (d.type === "out" ? (o.sender || "") : ""), ST.base], [3, "Отримав(ла): ____________________", ST.base]]); span(r, 0, 2); span(r, 3, last);
+  add([]);
+  r = add([[0, "М.П.", ST.base], [3, "Дата отримання: «___» __________ 20___ р.", ST.base]]); span(r, 0, 2); span(r, 3, last); };
+  block(); if (copies === 2) { add([]); fullLine("- - - - - - - - - - - - - - - - - - - - - - - - лінія відрізу - - - - - - - - - - - - - - - - - - - - - - - -", ST.ctr); add([]); block(); }
+  saveFile(`${d.type === "out" ? "Видаткова" : t.short} ${d.num} від ${dfmt(d.date)}${copies === 2 ? " (2 прим.)" : ""}.xlsx`, XS.book({name: d.num, widths: W, rows: R, merges: M})); }
+
+function tableXls(){ if (!lastTable) return; saveFile(lastTable.name.replace(/[\\/:*?"<>|]/g, "_") + ".xlsx", xlsxBlob([["Дані", [lastTable.head, ...lastTable.rows], lastTable.head.map(h => Math.max(10, String(h).length + 2))]])); }
+
+/* ---------- import ---------- */
+let imp = null;
+const IC = {name:["найменування","наименование","найменування товару","наименование товара","товар","назва","номенклатура","товари (роботи, послуги)"], qty:["кількість","количество","к-сть","кол-во","к-ть"], price:["ціна","цена","ціна без пдв","ціна з пдв","цена с ндс","ціна, грн"], sum:["сума","сумма","сума з пдв","сумма с ндс","сума, грн","всього"], unit:["од.","од","ед.","ед","од. вим.","ед. изм."], code:["код","код товару","артикул","код checkbox"], bar:["штрихкод","штрих-код","штрих код","barcode"]};
+function gcol(H, keys){ for (const k of keys) { const i = H.indexOf(k); if (i >= 0) return i; } for (const k of keys) { const i = H.findIndex(h => h && h.startsWith(k)); if (i >= 0) return i; } return -1; }
+async function readImport(file, kind){
+  let arr; try { const wb = /\.csv$/i.test(file.name) ? XLSX.read(await file.text(), {type: "string", raw: true}) : XLSX.read(await file.arrayBuffer(), {type: "array", cellDates: true}); arr = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: null}); }
+  catch (e) { return toast("Не вдалося прочитати файл: " + (e.message || e), "neg"); }
+  let hi = -1, best = 0; arr.slice(0, 40).forEach((r, i) => { const H = (r || []).map(c => nrm(c)); const sc = ["name", "qty", "price", "sum"].filter(k => gcol(H, IC[k]) >= 0).length; if (sc > best) { best = sc; hi = i; } });
+  if (hi < 0 || best < 2) return toast("Не знайшов рядок заголовків (Найменування, Кількість, Ціна…). Перевірте файл.", "neg");
+  const H = arr[hi].map(c => nrm(c)), map = {}; for (const k in IC) map[k] = gcol(H, IC[k]);
+  const head = arr.slice(0, hi).map(r => (r || []).filter(c => c !== null && c !== "").join(" ")).join(" ");
+  const numM = head.match(/№\s*([^\s,]+)/), dateM = head.match(/(\d{1,2}[./]\d{1,2}[./]\d{2,4})/);
+  imp = {file: file.name, kind: kind || "in", head: arr[hi].map(c => String(c ?? "")), raw: arr.slice(hi + 1), map, supNum: numM ? numM[1] : "", date: dateM ? cellDate(dateM[1]) : today(), party: "", createMissing: true, rows: []};
+  impParse(); ui.view = "import"; render();
+}
+function impParse(){ const {raw, map} = imp, g = (r, k) => map[k] >= 0 ? r[map[k]] : null;
+  imp.rows = [];
+  for (const r of raw) { if (!r) continue; const name = String(g(r, "name") ?? "").trim(); if (!name || /^(разом|всього|итого|усього)/i.test(name)) continue;
+    let qty = num(g(r, "qty")), price = num(g(r, "price")), sum = num(g(r, "sum")); if (!qty && !sum) continue; if (!price && qty && sum) price = r2(sum / qty); if (!sum) sum = r2(qty * price);
+    const code = String(g(r, "code") ?? "").trim(), bar = String(g(r, "bar") ?? "").trim(), unit = String(g(r, "unit") ?? "").trim().toLowerCase().replace(".", "");
+    const n = nrm(name); const it = (bar && S.items.find(i => i.barcode && String(i.barcode) === bar)) || S.items.find(i => nrm(i.name) === n) || (code && S.items.find(i => String(i.cbCode || "") === code && nrm(i.name).slice(0, 6) === n.slice(0, 6))) || null;
+    imp.rows.push({name, qty, price, sum, code, bar, unit: unit || "шт", item: it?.id || "", skip: false}); }
+}
+/* ---------- import from photo (Claude reads the picture) ---------- */
+let smp = null, photoCtl = null;
+const IMG_RE = /\.(jpe?g|png|webp|gif|heic)$/i;
+const isImg = f => /^image\//.test(f.type) || IMG_RE.test(f.name);
+function tokens(s){ return nrm(s).split(" ").filter(w => w.length > 1); }
+function matchItem(name, code, bar){
+  const n = nrm(name);
+  const exact = (bar && S.items.find(i => i.barcode && String(i.barcode) === String(bar))) || S.items.find(i => nrm(i.name) === n) || (code && S.items.find(i => String(i.cbCode || "") === String(code) && nrm(i.name).slice(0, 6) === n.slice(0, 6)));
+  if (exact) return {id: exact.id, fuzzy: false};
+  const T = tokens(name); if (T.length < 2) return null;
+  let best = null, bs = 0;
+  for (const i of S.items) { const U = tokens(i.name); if (!U.length) continue; const hit = T.filter(w => U.some(u => u === w || (w.length > 3 && u.length > 3 && (u.startsWith(w.slice(0, 4)) || w.startsWith(u.slice(0, 4)))))).length; const sc = hit / Math.max(T.length, U.length); if (sc > bs) { bs = sc; best = i; } }
+  return bs >= 0.6 ? {id: best.id, fuzzy: true} : null;
+}
+const PHOTO_PROMPT = `На фото — товарная накладная (видаткова / товарно-транспортна накладна, рахунок) поставщика замороженных полуфабрикатов в Украине. Если фото несколько — это страницы ОДНОЙ накладной по порядку: объедини строки, не дублируй.
+Перепиши таблицу товаров точно как на бумаге. Не придумывай строк и чисел: неразборчивое поле оставь пустым ("" или null).
+Верни ТОЛЬКО JSON такого вида:
+{"supplier":"название поставщика (продавця/постачальника, НЕ покупателя)","edrpou":"код ЄДРПОУ/ІПН поставщика или \"\"","number":"номер накладной","date":"YYYY-MM-DD","rows":[{"name":"наименование как в документе","code":"код/артикул или \"\"","barcode":"штрихкод или \"\"","unit":"кг|шт|уп|л|ящ","qty":12.5,"price":105.4,"sum":1317.5}],"total":1317.5}
+Правила: числа — без пробелов, десятичная точка; qty — количество в единице из документа; price и sum — из колонок «Ціна» и «Сума» этой строки (если есть варианты без ПДВ и з ПДВ — бери з ПДВ); строки «Разом», «Всього», «ПДВ» в rows не включай; total — итоговая сумма к оплате по документу (з ПДВ).`;
+async function readPhotos(files, kind){
+  if (!smp) return toast("Розпізнавання фото доступне лише в програмі, відкритій у Claude.", "neg");
+  const lim = await smp.limits().catch(() => null);
+  if (!lim?.images) return toast("У цьому вікні не можна надсилати фото на розпізнавання. Відкрийте програму в браузері або застосунку Claude.", "neg");
+  files = files.slice(0, lim.images.maxCount);
+  photoCtl = new AbortController(); ui.photoBusy = files.length; render();
+  try {
+    const r = await smp.json(PHOTO_PROMPT, {images: files, signal: photoCtl.signal, cache: false});
+    if (!r || !Array.isArray(r.rows)) throw {code: "invalid_json"};
+    const name = files.length === 1 ? files[0].name : files.length + " фото";
+    const supName = String(r.supplier || "").trim(), ed = String(r.edrpou || "").replace(/\D/g, "");
+    const sup = (ed && S.suppliers.find(s => String(s.code || "").replace(/\D/g, "") === ed)) || (supName && S.suppliers.find(s => { const a = tokens(s.name).filter(w => w.length > 2), b = tokens(supName); return a.length && a.every(w => b.includes(w)); })) || null;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : today();
+    imp = {file: name, photo: true, kind: kind || "in", raw: [], map: {}, supNum: String(r.number || "").trim(), date, party: kind === "out" ? "" : (sup?.id || ""), partyName: sup ? "" : supName, partyEd: ed, docTotal: num(r.total), createMissing: true, rows: []};
+    for (const x of r.rows) { const nm = String(x?.name ?? "").trim(); if (!nm || /^(разом|всього|итого|усього|пдв)/i.test(nm)) continue;
+      let qty = num(x.qty), price = num(x.price), sum = num(x.sum); if (!qty && !sum) continue; if (!price && qty && sum) price = r2(sum / qty); if (!sum) sum = r2(qty * price);
+      const code = String(x.code ?? "").trim(), bar = String(x.barcode ?? "").trim(), m = matchItem(nm, code, bar);
+      let unit = String(x.unit || "шт").toLowerCase().replace(".", ""); if (unit === "шт" && isFrac(qty)) unit = "кг";
+      const dup = imp.rows.some(o => nrm(o.name) === nrm(nm) && o.qty === qty && o.price === price);
+      imp.rows.push({name: nm, qty, price, sum, code, bar, unit, item: m?.id || "", fuzzy: !!m?.fuzzy, skip: dup, dup}); }
+    if (!imp.rows.length) { imp = null; toast("На фото не знайшов рядків із товарами. Сфотографуйте таблицю рівніше й ближче.", "neg"); }
+    else ui.view = "import";
+  } catch (e) {
+    const c = e?.code;
+    if (c !== "cancelled") toast(c === "not_granted" ? "Розпізнавання не дозволено. Дозвольте програмі використовувати Claude (меню артефакту → Дозволи)." : c === "rate_limited" ? "Забагато запитів — спробуйте за кілька хвилин." : c === "image_rejected" ? "Фото не підійшло (формат або розмір). Потрібні JPG або PNG." : c === "invalid_json" || c === "empty_completion" ? "Не вдалося розібрати накладну на фото. Спробуйте чіткіше фото." : "Помилка розпізнавання: " + (e?.message || c || e), "neg");
+  } finally { ui.photoBusy = 0; photoCtl = null; render(); }
+}
+function importFiles(list, kind){
+  const files = [...list]; if (!files.length) return;
+  const imgs = files.filter(isImg);
+  if (imgs.length) { if (imgs.some(f => /\.heic$/i.test(f.name) && !f.type)) return toast("Формат HEIC не підтримується — збережіть фото як JPG.", "neg"); return readPhotos(imgs, kind); }
+  readImport(files[0], kind);
+}
+function vImport(){
+  const head = top("Імпорт накладної", "Excel або CSV від постачальника (або вивантажена з цієї програми) → прибуткова накладна або відвантаження");
+  if (ui.photoBusy) return head + `<div class="card pad" style="text-align:center;padding:40px 16px"><b>Розпізнаю накладну${ui.photoBusy > 1 ? ` (${ui.photoBusy} фото)` : ""}…</b><div class="hint" style="margin:6px 0 14px">Зазвичай 20–60 секунд. Під час першого запуску Claude попросить дозвіл.</div><button class="btn" data-act="photo-stop">Зупинити</button></div>`;
+  if (!imp) return head + `<div class="card"><label class="empty" id="impzone" style="display:block;cursor:pointer;border:2px dashed var(--line);border-radius:var(--r);margin:14px"><b>Перетягніть файл накладної сюди або натисніть, щоб вибрати</b>Excel / CSV — колонки «Найменування», «Кількість», «Ціна», «Сума» визначаються автоматично.<br><b style="display:inline;font-size:inherit">Фото накладної</b> (JPG, PNG; можна кілька сторінок одразу) — таблицю розпізнає Claude.<input type="file" id="impfile" accept=".xlsx,.xls,.csv,image/*" multiple hidden></label>
+    <div class="pad hint" style="padding-top:0">Товари зіставляються за штрихкодом і назвою. Нові можна одразу додати в довідник. Після імпорту відкриється накладна — перевірте й проведіть її. ${smp ? "" : "Розпізнавання фото працює, коли програму відкрито в Claude."}</div></div>
+    <div class="card pad" style="margin-top:14px"><b>Імпорт товарів у довідник</b><div class="hint" style="margin:4px 0 10px">Вивантаження товарів із Checkbox (goods.xlsx) або будь-який список із колонками «Найменування», «Код», «Ціна», «Група». Наявні товари оновляться, нові додадуться.</div><label class="btn" for="goodsfile">Вибрати файл товарів</label><input type="file" id="goodsfile" accept=".xlsx,.xls,.csv" hidden></div>
+    <div class="card pad" style="margin-top:14px"><b>Початкові залишки складу</b><div class="hint" style="margin:4px 0 10px">Файл із колонками «Найменування», «Кількість» (або «Залишок»), «Ціна» (собівартість), за бажанням «Од.», «Код», «Штрихкод», «Група». Створиться прихід «Введення залишків» — перевірте його й проведіть. Нові товари додадуться в довідник.</div><label class="btn" for="openfile">Вибрати файл залишків</label><input type="file" id="openfile" accept=".xlsx,.xls,.csv" hidden></div>
+    <div class="card pad" style="margin-top:14px"><b>Магазини та постачальники</b><div class="hint" style="margin:4px 0 10px">Списки завантажуються на їхніх сторінках кнопкою «Завантажити з Excel»: колонки «Назва», «Адреса», «ЄДРПОУ», «Телефон», «Регіон», «ПРРО».</div><div class="actions"><button class="btn" data-go="shops">Магазини</button><button class="btn" data-go="suppliers">Постачальники</button></div></div>`;
+  const R = imp.rows, miss = R.filter(r => !r.item && !r.skip).length, tot = R.filter(r => !r.skip).reduce((s, r) => s + r.sum, 0);
+  const parties = imp.kind === "in" ? sortBy("suppliers") : sortBy("shops");
+  return head + `<div class="filters"><button class="btn" data-act="imp-reset">Інший файл</button><span class="hint">${esc(imp.file)} · рядків: ${R.length}</span></div>
+  <div class="card pad" style="margin-bottom:12px"><div class="fgrid">
+    <label>Створити документ<select id="impkind"><option value="in" ${imp.kind === "in" ? "selected" : ""}>Прихід на склад</option><option value="out" ${imp.kind === "out" ? "selected" : ""}>Відвантаження в магазин</option></select></label>
+    <label>${imp.kind === "in" ? "Постачальник" : "Магазин"}<select id="impparty"><option value="">${imp.kind === "in" && imp.partyName ? "+ новий: " + esc(imp.partyName) : "— виберіть —"}</option>${parties.map(p => `<option value="${p.id}" ${p.id === imp.party ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label>Дата<input type="date" id="impdate" value="${esc(imp.date)}"></label>
+    ${imp.kind === "in" ? `<label>№ накладної постачальника<input type="text" id="impnum" value="${esc(imp.supNum)}"></label>` : ""}
+    <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="impcreate" ${imp.createMissing ? "checked" : ""}> Додати нові товари в довідник</label></div></div>
+  ${imp.photo ? `<div class="banner"><span>Розпізнано з фото — <b>звірте кількість, ціни й суми з паперовою накладною</b>. Знак ≈ — товар підібрано за схожою назвою, перевірте його.</span></div>` : ""}
+  ${imp.photo && imp.docTotal && Math.abs(imp.docTotal - tot) > 0.05 ? `<div class="banner bad"><span>Підсумок у накладній: <b>${money(imp.docTotal)}</b>, сума розпізнаних рядків: <b>${money(tot)}</b> — різниця ${money(r2(imp.docTotal - tot))}. Знайдіть рядок із помилкою.</span></div>` : ""}
+  ${miss ? `<div class="banner ${imp.createMissing ? "" : "bad"}"><span>Не знайдено в довіднику: <b>${miss}</b> ${imp.createMissing ? "— будуть додані як нові товари." : "— виберіть товар вручну або позначте «Додати нові товари»."}</span></div>` : ""}
+  <div class="tbl"><table class="lines"><thead><tr><th>З файлу</th><th>Товар у програмі</th><th class="n">К-сть</th><th class="n">Ціна</th><th class="n">Сума</th><th>Брати</th></tr></thead><tbody>
+  ${R.map((r, i) => `<tr ${r.skip ? `style="opacity:.5"` : ""}><td><b>${esc(r.name)}</b><div class="hint">${esc([r.code && "код " + r.code, r.bar && "шк " + r.bar, r.unit].filter(Boolean).join(" · "))}</div></td>
+    <td><div class="isr"><input type="text" class="isr-in" data-isr="imp${i}" value="${esc(r.item ? itemOf(r.item)?.name : "")}" placeholder="${r.item ? "" : "новий товар — або виберіть"}" autocomplete="off"></div>${r.item && r.fuzzy ? `<div class="hint" style="color:var(--warn,#B45309)">≈ підібрано за схожою назвою</div>` : ""}${r.dup ? `<div class="hint" style="color:var(--neg)">повтор рядка вище — не береться (поставте галочку, якщо це не помилка)</div>` : ""}</td>
+    <td class="n">${qtyf(r.qty)}</td><td class="n">${money(r.price)}</td><td class="n">${money(r.sum)}</td><td><input type="checkbox" data-impskip="${i}" ${r.skip ? "" : "checked"} aria-label="Брати рядок"></td></tr>`).join("")}
+  <tr class="tot"><td colspan="4">Разом</td><td class="n">${money(tot)}</td><td></td></tr></tbody></table></div>
+  <div class="actions" style="margin-top:14px;justify-content:flex-end"><button class="btn pri" data-act="imp-go" ${canWrite ? "" : "disabled"}>Створити накладну</button></div>`;
+}
+let impBusy = false;
+async function impCommit(){
+  if (impBusy) return; impBusy = true; try { await impCommit_(); } finally { impBusy = false; }
+}
+async function impCommit_(){
+  if (!imp.party && !(imp.kind === "in" && imp.partyName)) return toast(imp.kind === "in" ? "Виберіть постачальника." : "Виберіть магазин.", "neg");
+  const rows = imp.rows.filter(r => !r.skip); if (!rows.length) return toast("Немає рядків для імпорту.", "neg");
+  if (rows.some(r => !r.item) && !imp.createMissing) return toast("Є рядки без товару. Виберіть товари або увімкніть «Додати нові товари».", "neg");
+  try {
+    if (!imp.party && imp.kind === "in" && imp.partyName) { const s = {id: uid("su"), name: imp.partyName, code: imp.partyEd || ""}; await put("suppliers", s); if (!S.suppliers.some(x => x.id === s.id)) S.suppliers.push(s); imp.party = s.id; }
+    const made = {};
+    for (const r of rows) if (!r.item) { let u = ["кг","шт","уп","л","ящ"].includes(r.unit) ? r.unit : "шт"; if (u === "шт" && isFrac(r.qty)) u = "кг"; const key = nrm(r.name) + "|" + u; const ex = made[key] || S.items.find(i => nrm(i.name) === nrm(r.name) && i.unit === u); if (ex) { r.item = ex.id; continue; } const it = {id: uid("i"), name: r.name, group: "Без групи", unit: u, cbCode: r.code, barcode: r.bar, buy: imp.kind === "in" ? r.price : 0, price: 0}; await put("items", it); if (!S.items.some(x => x.id === it.id)) S.items.push(it); made[key] = it; r.item = it.id; }
+    const d = {id: uid("d"), type: imp.kind, num: nextNum(imp.kind), date: imp.date || today(), posted: false, created: Date.now(), imported: imp.file, note: "Імпорт: " + imp.file, lines: rows.map(r => ({item: r.item, qty: r.qty, price: r.price}))};
+    if (imp.kind === "in") Object.assign(d, {supplier: imp.party, supNum: imp.supNum, supDate: imp.date}); else Object.assign(d, {shop: imp.party, priceType: "buy", accepted: false});
+    imp = null; ui.view = d.type === "in" ? "j:in" : "j:out"; render(); edit = d; edit._new = true; edit.lines.push({item: "", qty: "", price: ""}); renderDoc();
+    toast("Накладну створено з файлу. Перевірте рядки й натисніть «Провести».");
+  } catch (e) { toast(writeErr(e), "neg"); }
+}
+async function importGoods(file){
+  let arr; try { const wb = /\.csv$/i.test(file.name) ? XLSX.read(await file.text(), {type: "string", raw: true}) : XLSX.read(await file.arrayBuffer(), {type: "array"}); arr = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: null}); }
+  catch (e) { return toast("Не вдалося прочитати файл.", "neg"); }
+  const hi = arr.findIndex(r => r && r.some(c => ["найменування", "наименование", "назва"].includes(nrm(c)))); if (hi < 0) return toast("Немає колонки «Найменування».", "neg");
+  const H = arr[hi].map(c => nrm(c)), c = k => gcol(H, k);
+  const ci = {name: c(IC.name), code: c(IC.code), bar: c(IC.bar), price: c(["ціна", "цена", "ціна продажу"]), group: c(["група", "группа", "категорія"]), unit: c(IC.unit)};
+  let add = 0, upd = 0;
+  try { for (const r of arr.slice(hi + 1)) { if (!r) continue; const name = String(r[ci.name] ?? "").trim(); if (!name) continue;
+      const code = ci.code >= 0 ? String(r[ci.code] ?? "").trim() : "", bar = ci.bar >= 0 ? String(r[ci.bar] ?? "").trim() : "";
+      const ex = (bar && S.items.find(i => String(i.barcode || "") === bar)) || S.items.find(i => nrm(i.name) === nrm(name));
+      const o = Object.assign({}, ex || {id: uid("i"), buy: 0, unit: "шт"}, {name, ...(code ? {cbCode: code} : {}), ...(bar ? {barcode: bar} : {}), ...(ci.price >= 0 && r[ci.price] !== null ? {price: num(r[ci.price])} : {}), ...(ci.group >= 0 && r[ci.group] ? {group: String(r[ci.group]).trim()} : {})});
+      if (!o.group) o.group = "Без групи"; await put("items", o); ex ? upd++ : add++; if (add + upd > 3000) break; }
+    toast(`Товари: додано ${add}, оновлено ${upd}`); } catch (e) { toast(writeErr(e), "neg"); }
+}
+async function readSheet(file){ const wb = /\.csv$/i.test(file.name) ? XLSX.read(await file.text(), {type: "string", raw: true}) : XLSX.read(await file.arrayBuffer(), {type: "array"}); return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: null}); }
+const QTY_K = IC.qty.concat(["остаток", "залишок", "остатки", "залишки", "факт", "фактичний залишок"]);
+async function importOpening(file){
+  let arr; try { arr = await readSheet(file); } catch (e) { return toast("Не вдалося прочитати файл.", "neg"); }
+  let hi = -1, best = 0; arr.slice(0, 40).forEach((r, i) => { const H = (r || []).map(c => nrm(c)); const sc = (gcol(H, IC.name) >= 0) + (gcol(H, QTY_K) >= 0); if (sc > best) { best = sc; hi = i; } });
+  if (hi < 0 || best < 2) return toast("Потрібні колонки «Найменування» і «Кількість» (або «Залишок»).", "neg");
+  const H = arr[hi].map(c => nrm(c)), c = {name: gcol(H, IC.name), qty: gcol(H, QTY_K), price: gcol(H, IC.price.concat(["себестоимость", "собівартість", "закупка", "закупівля"])), sum: gcol(H, IC.sum), unit: gcol(H, IC.unit), code: gcol(H, IC.code), bar: gcol(H, IC.bar), group: gcol(H, ["група", "группа", "категорія", "категория"])};
+  const lines = []; let made = 0;
+  try {
+    for (const r of arr.slice(hi + 1)) { if (!r) continue; const name = String(r[c.name] ?? "").trim(); if (!name || /^(разом|всього|итого|усього)/i.test(name)) continue;
+      const qty = num(r[c.qty]); if (!(qty > 0)) continue;
+      let price = c.price >= 0 ? num(r[c.price]) : 0; const sum = c.sum >= 0 ? num(r[c.sum]) : 0; if (!price && sum) price = r2(sum / qty);
+      const code = c.code >= 0 ? String(r[c.code] ?? "").trim() : "", bar = c.bar >= 0 ? String(r[c.bar] ?? "").trim() : "";
+      let u = c.unit >= 0 ? String(r[c.unit] ?? "").trim().toLowerCase().replace(".", "") : ""; if (!["кг","шт","уп","л","ящ"].includes(u)) u = isFrac(qty) ? "кг" : "шт";
+      let it = (bar && S.items.find(i => String(i.barcode || "") === bar)) || (code && S.items.find(i => String(i.cbCode || "") === code && nrm(i.name) === nrm(name))) || S.items.find(i => nrm(i.name) === nrm(name));
+      if (!it) { it = {id: uid("i"), name, group: c.group >= 0 && r[c.group] ? String(r[c.group]).trim() : "Без групи", unit: u, cbCode: code, barcode: bar, buy: price, price: 0}; await put("items", it); if (!S.items.some(x => x.id === it.id)) S.items.push(it); made++; }
+      lines.push({item: it.id, qty, price: price || num(it.buy)}); }
+  } catch (e) { return toast(writeErr(e), "neg"); }
+  if (!lines.length) return toast("У файлі немає рядків із кількістю більше нуля.", "neg");
+  const d = {id: uid("d"), type: "in", num: nextNum("in"), date: today(), posted: false, created: Date.now(), opening: true, supplier: "", supNum: "", imported: file.name, note: "Введення початкових залишків: " + file.name, lines};
+  ui.view = "j:in"; render(); edit = d; edit._new = true; edit.lines.push({item: "", qty: "", price: ""}); renderDoc();
+  toast(`Залишки з файлу: ${lines.length} рядків` + (made ? `, нових товарів ${made}` : "") + ". Перевірте дату й натисніть «Провести».");
+}
+async function importRef(col, file){
+  let arr; try { arr = await readSheet(file); } catch (e) { return toast("Не вдалося прочитати файл.", "neg"); }
+  const NM = ["название", "назва", "найменування", "наименование", "магазин", "поставщик", "постачальник", "точка", "тт"];
+  const hi = arr.slice(0, 30).findIndex(r => r && r.some(x => NM.includes(nrm(x))));
+  if (hi < 0) return toast("Потрібна колонка «Назва» (або «Название»).", "neg");
+  const H = arr[hi].map(x => nrm(x)), g = k => gcol(H, k);
+  const ci = {name: g(NM), address: g(["адрес", "адреса"]), code: g(["єдрпоу", "едрпоу", "єдрпоу / іпн", "іпн", "инн", "код"]), phone: g(["телефон", "тел"]), region: g(["регіон", "регион", "місто", "город"]), contact: g(["відповідальний", "ответственный", "контакт"]), prro: g(["прро", "фіскальний номер", "фискальный номер"]), account: g(["р/р", "рахунок", "счет", "iban"])};
+  let add = 0, upd = 0;
+  try { for (const r of arr.slice(hi + 1)) { if (!r) continue; const name = String(r[ci.name] ?? "").trim(); if (!name) continue;
+      const ex = S[col].find(o => nrm(o.name) === nrm(name)); const o = Object.assign({}, ex || {id: uid(col.slice(0, 2))}, {name});
+      for (const k of ["address", "code", "phone", "region", "contact", "prro", "account"]) if (ci[k] >= 0 && r[ci[k]] !== null && String(r[ci[k]]).trim() !== "") o[k] = String(r[ci[k]]).trim();
+      await put(col, o); ex ? upd++ : add++; }
+    toast(`${REFS[col].title}: додано ${add}, оновлено ${upd}`); } catch (e) { toast(writeErr(e), "neg"); }
+}
+function vUsers(){
+  const m = new Map(); for (const d of S.docs) for (const [k, f] of [["by", "made"], ["editBy", "edited"]]) { const id = d[k]; if (!id) continue; const a = m.get(id) || {made: 0, edited: 0, last: 0}; a[f]++; a.last = Math.max(a.last, d.editAt || d.updated || 0); m.set(id, a); }
+  const rows = [...m].sort((a, b) => b[1].last - a[1].last);
+  return top("Користувачі", "Хто працює зі складом") + `<div class="grid2"><div class="card pad" style="display:grid;gap:8px"><b>Як додати працівника</b>
+  <div>Працівників додає адміністратор: посилання <b>«Користувачі»</b> унизу меню ліворуч → форма «Додати» (ім'я, email, пароль, роль).</div><div>Ролі: <b>Адміністратор</b> — усе; <b>Менеджер</b> — накладні й довідники; <b>Оператор</b> (комірник) — лише приходи та відвантаження.</div><div>Логіни спільні з програмою «Учёт ТТ».</div>
+  <div class="hint">Усі працюють в одній базі: що вніс один, одразу бачать інші, без перезавантаження. Кожна накладна запам'ятовує, хто її створив і хто останнім змінив.</div>
+  <div class="hint">Ви: <b>${esc(myName || "—")}</b> · ${canWrite ? "можете вносити зміни" : "лише перегляд"}</div></div>
+  <div class="card"><h3>Активність</h3><div class="pad">${rows.length ? `<table><thead><tr><th>Користувач</th><th class="n">Створив накл.</th><th class="n">Остання зміна</th></tr></thead><tbody>${rows.map(([id, a]) => `<tr><td>${esc(uname(id))}${id === myId ? ` <span class="pill t">ви</span>` : ""}</td><td class="n">${a.made}</td><td class="n">${a.last ? new Date(a.last).toLocaleString("uk-UA", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : ""}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Поки немає накладних з позначкою автора. Нові накладні підписуються автоматично.</div>`}</div></div></div>`;
+}
+function vService(){
+  return top("Експорт і резервна копія") + `<div class="grid2"><div class="card pad" style="display:grid;gap:10px"><b>Вивантаження в Excel</b>
+  <div class="actions"><button class="btn" data-act="xls-all">Усі накладні за період (з товарами)</button><button class="btn" data-go="stock">Залишки складу</button></div>
+  <div class="hint">Вивантаження по накладних містить кожен рядок: дата, номер, постачальник/магазин, товар, код, количество, цена, сума — зручно для звірки й завантаження в BAS.</div><div class="filters">${periodCtl()}</div></div>
+  <div class="card pad" style="display:grid;gap:10px"><b>Резервна копія</b><div class="hint">Уся база складу одним файлом (JSON). Зберігайте копію раз на тиждень.</div><div class="actions"><button class="btn" data-act="backup">Завантажити резервну копію</button></div>
+  <div class="hint">У базі: товарів ${S.items.length}, постачальників ${S.suppliers.length}, магазинів ${S.shops.length}, накладних ${S.docs.length}.</div></div></div>`;
+}
+function allDocsXls(){ const rows = [];
+  for (const d of S.docs.filter(d => inPeriod(d.date)).sort((a, b) => a.date < b.date ? -1 : 1)) for (const l of d.lines || []) { if (!l.item) continue; const it = itemOf(l.item) || {};
+    rows.push([dfmt(d.date), d.num, TYPES[d.type].short, docStatus(d)[1], docParty(d), d.supNum || "", it.cbCode || "", it.name || "", it.unit || "", num(l.qty), num(l.price), r2(lineSum(l))]); }
+  saveFile(`Накладні ${dfmt(ui.from)}-${dfmt(ui.to)}.xlsx`, xlsxBlob([["Рядки накладних", [["Дата", "Номер", "Вид", "Статус", "Постачальник / магазин", "№ постачальника", "Код", "Товар", "Од.", "К-сть", "Ціна", "Сума"], ...rows], [11, 11, 10, 16, 24, 12, 8, 44, 5, 9, 10, 12]]])); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const pk = e.target.closest && e.target.closest("[data-pk]"); if (pk) { e.preventDefault(); const [kind, id] = pk.dataset.pk.split("|"), n = +pk.dataset.n; pickClose(); if (kind === "print") { ui.printForm = "wb"; const keep = ui.printCopies; ui.printCopies = n; printFile(id); ui.printCopies = keep; } else docXls(id, n); return; }
+  const pb = e.target.closest && e.target.closest("[data-pick]"); if (pb) { e.preventDefault(); pickOpen(pb); return; }
+  if (!(e.target.closest && e.target.closest("#pickmenu"))) pickClose();
+  const a = e.target.closest("[data-go],[data-act],[data-new],[data-open],[data-print],[data-print-file],[data-xls-doc],[data-copies],[data-pform],[data-item],[data-ref],[data-refnew],[data-period],[data-rm],[data-card],[data-shopj]");
+  if (!a) { if (e.target.id === "modal") closeModal(); return; }
+  if (a.tagName === "A") e.preventDefault(); const ds = a.dataset;
+  if (ds.go) { ui.view = ds.go; render(); window.scrollTo(0, 0); return; }
+  if (ds.new) { if (ds.new === "out" && !S.shops.length) return toast("Спочатку додайте магазини.", "neg"); newDoc(ds.new); return; }
+  if (ds.open) { const d = byId("docs", ds.open); if (d) openDoc(d); return; }
+  if (ds.print) { e.stopPropagation(); openPrint(ds.print); return; }
+  if (ds.printFile) { if (!document.getElementById("paper")) ui.printForm = "wb"; printFile(ds.printFile); return; }
+  if (ds.xlsDoc) { docXls(ds.xlsDoc, +(ds.xc || 1)); return; }
+  if (ds.pform) { ui.printForm = ds.pform; const id = document.querySelector("[data-print-file]")?.dataset.printFile; if (id) openPrint(id); return; }
+  if (ds.copies) { ui.printCopies = +ds.copies; const p = $("#paper"), d = byId("docs", document.querySelector("[data-print-file]")?.dataset.printFile); if (p && d) { p.innerHTML = waybillHTML(d, ui.printCopies); document.querySelectorAll("[data-copies]").forEach(b => b.classList.toggle("on", +b.dataset.copies === ui.printCopies)); } return; }
+  if (ds.item) { const it = itemOf(ds.item); if (it) openItem(it); return; }
+  if (ds.ref) { const [c, id] = ds.ref.split(":"); const o = byId(c, id); if (o) openRef(c, o); return; }
+  if (ds.refnew) { openRef(ds.refnew, {id: uid(ds.refnew.slice(0, 2)), _new: true}); return; }
+  if (ds.card) { ui.cardItem = ds.card; ui.view = "card"; render(); return; }
+  if (ds.shopj) { ui.jShop = ds.shopj; ui.view = "j:out"; render(); return; }
+  if (ds.period) { [ui.from, ui.to] = ds.period.split("|"); render(); return; }
+  if (ds.rm !== undefined && edit) { edit.lines.splice(+ds.rm, 1); if (!edit.lines.length) edit.lines.push({item: "", qty: "", price: ""}); renderDoc(); return; }
+  const act = ds.act;
+  if (act === "close") closeModal();
+  else if (act === "ref-save") saveRef();
+  else if (act === "ref-del") { if (!edit._arm) { edit._arm = true; a.classList.add("arm"); a.textContent = "Точно видалити?"; return; } del(edit._col, edit.id).then(() => { toast("Видалено"); closeModal(); }, err => toast(writeErr(err), "neg")); }
+  else if (act === "item-new") openItem({id: uid("i"), _new: true, unit: "шт", group: ui.itGroup !== "all" ? ui.itGroup : ""});
+  else if (act === "line-add") { edit.lines.push({item: "", qty: "", price: ""}); renderDoc(); const s = document.querySelectorAll("[data-isr]"); s[s.length - 1]?.focus(); }
+  else if (act === "reprice") { for (const l of edit.lines) if (l.item) l.price = r2(priceFor(itemOf(l.item))); renderDoc(); }
+  else if (act === "lines-clear") { if (!edit._clr) { edit._clr = true; renderDoc(); return; } edit._clr = false; edit.lines = [{item: "", qty: "", price: ""}]; renderDoc(); toast("Рядки видалено. Збережіть документ, щоб зміни залишилися."); }
+  else if (act === "doc-save") saveDoc(false);
+  else if (act === "doc-post") saveDoc(true);
+  else if (act === "frac-kg") fracToKg(String(ds.ids || "").split(",").filter(Boolean));
+  else if (act === "doc-del") { if (!edit._arm) { edit._arm = true; renderDoc(); return; } del("docs", edit.id).then(() => { toast("Накладну видалено"); closeModal(); }, err => toast(writeErr(err), "neg")); }
+  else if (act === "doc-xls") docXls(edit.id);
+  else if (act === "accept" || act === "unaccept") { const d = byId("docs", edit.id); if (!d) return; put("docs", Object.assign({}, d, act === "accept" ? {accepted: true, acceptedDate: today()} : {accepted: false, acceptedDate: null}, {updated: Date.now()})).then(() => { toast(act === "accept" ? "Позначено: магазин прийняв товар" : "Позначку знято"); closeModal(); }, err => toast(writeErr(err), "neg")); }
+  else if (act === "org-save") { const o = {id: "org", allowNegative: !!org().allowNegative}; for (const k of ["name","code","address","account","phone","sender","director"]) o[k] = ($("#org_" + k)?.value || "").trim(); put("settings", o).then(() => toast("Реквізити збережено"), err => toast(writeErr(err), "neg")); }
+  else if (act === "xls-table") tableXls();
+  else if (act === "xls-ref") { const c = ds.col, R = REFS[c]; saveFile(R.title + ".xlsx", xlsxBlob([[R.title, [R.fields.map(f => f[1]), ...sortBy(c).map(o => R.fields.map(f => o[f[0]] || ""))], R.fields.map(() => 24)]])); }
+  else if (act === "xls-all") allDocsXls();
+  else if (act === "backup") saveFile("sklad-backup-" + today() + ".json", JSON.stringify(S), "application/json");
+  else if (act === "imp-reset") { imp = null; render(); }
+  else if (act === "photo-stop") photoCtl?.abort();
+  else if (act === "app-install" && desk) desk.install.request().then(r => { if (r === "installed") { installState = "installed"; toast("Програма встановлюється. Її ярлик з'явиться серед застосунків."); renderRail(); } else if (r === "failed" || r === "unavailable") toast("Встановити не вдалося. Відкрийте програму в застосунку Claude на комп'ютері.", "neg"); }, () => toast("Встановити не вдалося.", "neg"));
+  else if (act === "imp-go") impCommit();
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.ttn && ui.ttn) { ui.ttn[t.dataset.ttn] = t.value; const p = $("#paper"), d = byId("docs", ui.ttn._doc); if (p && d) p.innerHTML = ttnHTML(d); return; }
+  if (t.dataset.l !== undefined && edit) { const [i, f] = t.dataset.l.split(":"); edit.lines[+i][f] = t.value; if (f === "unit") edit.lines[+i]._u = 1; refreshSums(); return; }
+  if (t.dataset.h && edit) { edit[t.dataset.h] = t.value; return; }
+  if (t.dataset.r && edit) { edit[t.dataset.r] = t.value; return; }
+  const map = {jsearch: "jSearch", stsearch: "stSearch", itsearch: "itSearch"};
+  if (map[t.id]) { ui[map[t.id]] = t.value; const p = t.selectionStart; render(); const n = document.getElementById(t.id); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (_) {} } }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.h === "priceType" && edit) { edit.priceType = t.value; for (const l of edit.lines) if (l.item) l.price = r2(priceFor(itemOf(l.item))); renderDoc(); return; }
+  const set = {pf: "from", pt: "to", jshop: "jShop", jsupp: "jSupp", jstatus: "jStatus", stgroup: "stGroup", stsupp: "stSupp", stqty: "stQty", itgroup: "itGroup"};
+  if (set[t.id]) { ui[set[t.id]] = t.value; if (ui.to < ui.from) ui.to = ui.from; render(); return; }
+  if (t.id === "impfile" && t.files.length) { importFiles(t.files); t.value = ""; }
+  else if (t.id === "goodsfile" && t.files.length) { importGoods(t.files[0]); t.value = ""; }
+  else if (t.id === "openfile" && t.files.length) { importOpening(t.files[0]); t.value = ""; }
+  else if (t.dataset.refimp && t.files.length) { importRef(t.dataset.refimp, t.files[0]); t.value = ""; }
+  else if (t.id === "impkind" && imp) { imp.kind = t.value; imp.party = ""; render(); }
+  else if (t.id === "impparty" && imp) imp.party = t.value;
+  else if (t.id === "impdate" && imp) imp.date = t.value;
+  else if (t.id === "impnum" && imp) imp.supNum = t.value;
+  else if (t.id === "impcreate" && imp) { imp.createMissing = t.checked; render(); }
+  else if (t.dataset.impskip !== undefined && imp) { imp.rows[+t.dataset.impskip].skip = !t.checked; render(); }
+});
+document.addEventListener("dragover", e => { if (e.target.closest?.("#impzone")) e.preventDefault(); });
+document.addEventListener("drop", e => { if (!e.target.closest?.("#impzone")) return; e.preventDefault(); if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
+/* import screen uses the same search box: rows are "imp<i>" */
+const _isrPick = isrPick;
+isrPick = function(row, id){ if (String(row).startsWith("imp") && imp) { isrClose(); const rr = imp.rows[+String(row).slice(3)]; rr.item = id; rr.fuzzy = false; render(); return; } _isrPick(row, id); };
+
+/* ---------- demo & boot ---------- */
+function demo(){
+  const shops = ["Юбилейный","Матросова","Уральская","Мира","Крытый","Чайка","Чумаченко"].map((n, i) => ({id: "sh_" + i, name: n, address: i < 4 ? "м. Кам'янське" : "м. Запоріжжя"}));
+  const items = [["Пельмені Домашні 1 кг","ПФ","шт",120,165],["Вареники з картоплею 1 кг","ПФ","шт",75,105],["Котлети по-київськи 0,5 кг","ПФ","шт",110,150],["Скумбрія х/к","Риба","кг",210,290],["Ковбаса Докторська","Ковбаса","кг",220,295],["Сир Гауда","Сир","кг",240,320]].map(([name, group, unit, buy, price], i) => ({id: "it_" + i, name, group, unit, buy, price, cbCode: String(100 + i)}));
+  const sup = [{id: "su_0", name: "Пельменний цех (приклад)"}];
+  const docs = [{id: "d0", type: "in", num: "ПН-00001", date: addDays(today(), -5), supplier: "su_0", supNum: "1245", posted: true, created: 1, lines: items.map(i => ({item: i.id, qty: i.unit === "кг" ? 40 : 100, price: i.buy}))},
+    {id: "d1", type: "out", num: "ВН-00001", date: addDays(today(), -3), shop: "sh_0", priceType: "buy", posted: true, accepted: true, acceptedDate: addDays(today(), -3), created: 2, lines: items.slice(0, 4).map(i => ({item: i.id, qty: i.unit === "кг" ? 8 : 20, price: i.buy}))},
+    {id: "d2", type: "out", num: "ВН-00002", date: addDays(today(), -1), shop: "sh_4", priceType: "buy", posted: true, created: 3, lines: items.slice(1).map(i => ({item: i.id, qty: i.unit === "кг" ? 5 : 12, price: i.buy}))}];
+  return {items, suppliers: sup, shops, docs, settings: [{id: "org", name: "Склад (приклад)", address: "м. Дніпро"}]};
+}
+async function boot(){
+  renderRail(); const C = window.claude;
+  if (C && typeof C.use === "function") C.use("desktop").then(async x => { desk = x || null; try { installState = (await desk?.install?.state()) || "unavailable"; } catch (_) { installState = "unavailable"; } renderRail(); }).catch(() => {});
+  if (C && typeof C.use === "function") { C.use("sample").then(x => { smp = x; if (ui.view === "import") render(); }).catch(() => {}); try { db = await C.use("db"); } catch (_) {} try { dl = await C.use("downloads"); } catch (_) {} try { const u = await C.use("user"); usr = u || null; if (u) { if ((await u.can("data.write")) === false) canWrite = false; try { const me = await u.me(); myId = me?.id || null; myName = me?.name || ""; if (myId && myName) NAMES[myId] = myName; } catch (_) {} } } catch (_) {} }
+  if (C && typeof C.use === "function") C.use("room").then(room => { if (!room) return; room.onPeers(ch => { ONLINE = (ch.peers || []).slice(); paintOnline(); }); room.presence({uid: myId || null, name: myName || ""}).catch(() => {}); }).catch(() => {});
+  if (db) { mode = "db";
+    for (const c of COLS) db.collection(c).onSnapshot(snap => { S[c] = snap.docs.map(d => Object.assign({id: d.id}, d.data())); loaded.add(c); bump(); }, err => { loaded.add(c); toast("Зв'язок із базою перервано: " + (err?.message || "") + ". Оновіть сторінку.", "neg"); bump(); });
+    setTimeout(() => { if (loaded.size < COLS.length) { COLS.forEach(c => loaded.add(c)); bump(); } }, 15000);
+  } else { mode = "local"; Object.assign(S, demo()); bump(); }
+}
+boot();
+})();
+</script>
+
+</body></html>

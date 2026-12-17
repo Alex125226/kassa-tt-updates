@@ -1,11 +1,11 @@
 {
- "version": "1.0.9",
- "notes": "Друк накладної одразу у вікні друку Windows; кнопка Excel у журналі.",
+ "version": "1.0.10",
+ "notes": "Накладна в Excel — оформлений бланк для друку на А4.",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "135751585c6d7336fef4c066236379fbfdc7df01138564e78790c39cfe79012a"
+   "sha256": "7ea6e0f7fe6ccf42a7f6378aa6c0fca9c42f5741d3aa01fc5a5bdf8f999749ce"
   },
   {
    "name": "adapter.js",

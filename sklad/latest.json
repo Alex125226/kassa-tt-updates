@@ -1,11 +1,11 @@
 {
- "version": "1.0.10",
- "notes": "Накладна в Excel — оформлений бланк для друку на А4.",
+ "version": "1.0.11",
+ "notes": "Друк і Excel: вибір 1 або 2 примірників на аркуші.",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "7ea6e0f7fe6ccf42a7f6378aa6c0fca9c42f5741d3aa01fc5a5bdf8f999749ce"
+   "sha256": "ec194f82ac19b5ef41fc800206742872dcfbae13d161b40fa2743ec511965b4c"
   },
   {
    "name": "adapter.js",

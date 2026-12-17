@@ -1,11 +1,11 @@
 {
- "version": "1.0.7",
- "notes": "Показує, хто зараз онлайн (угорі меню).",
+ "version": "1.0.8",
+ "notes": "Прихід: ціна закупівлі та ціна продажу, суми й націнка.",
  "minShell": "1.0.0",
  "files": [
   {
    "name": "index.html",
-   "sha256": "202965df6d3a04855b1d4db12ac271ba26d654b90cb1a6f2cfa13c27b8dcddd9"
+   "sha256": "6c7805a6722d817ebbe923271bb2939af7c2b962680e2d9ed03d6f03feeaf448"
   },
   {
    "name": "adapter.js",
